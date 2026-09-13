@@ -4,6 +4,7 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { toast, Toaster } from 'vue-sonner';
 import { watch } from 'vue';
 import { LayoutDashboard, FileText, Tags, Users, LogOut } from 'lucide-vue-next';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import Button from '@/components/ui/button/Button.vue';
 import Separator from '@/components/ui/separator/Separator.vue';
 import BottomNav from '@/components/BottomNav.vue';
@@ -156,8 +157,9 @@ watch(
                     </span>
                 </p>
 
+                <span class="hidden md:inline-flex"><ThemeToggle /></span>
                 <div class="flex shrink-0 items-center gap-2 md:hidden">
-                    <span class="truncate text-sm font-semibold">{{ authUser.name }}</span>
+                    <ThemeToggle />
                     <Button
                         variant="ghost"
                         size="icon"

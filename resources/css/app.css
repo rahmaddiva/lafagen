@@ -130,6 +130,56 @@
     --chart-4: 240 5% 64%;
     --chart-5: 240 6% 76%;
   }
+
+  /*
+   * Mode gelap per komunitas. Spesifisitas .dark[attr] (0,2,0) mengalahkan blok
+   * [data-community] (0,1,0) di atas, sehingga tema komunitas tidak lagi
+   * menimpa .dark. Nilai dihitung ulang untuk AA di latar 240 10% 3.9%:
+   * putih/primary FAD 5,3:1 · GENRE 4,6:1; strong/soft 8,9:1 · 7,4:1.
+   * Peach GENRE tetap peach, hanya sedikit ditekan agar tidak silau.
+   */
+  .dark[data-community='fad'] {
+    --primary: 166 70% 28%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 166 60% 55%;
+    --primary-soft: 162 45% 14%;
+    --primary-strong: 162 60% 85%;
+    --accent: 166 30% 12%;
+    --accent-foreground: 162 60% 85%;
+    --chart-1: 166 65% 45%;
+    --chart-2: 160 60% 55%;
+    --chart-3: 168 60% 62%;
+    --chart-4: 172 55% 35%;
+    --chart-5: 150 50% 72%;
+  }
+  .dark[data-community='genre'] {
+    --primary: 207 85% 43%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 207 80% 65%;
+    --primary-soft: 43 60% 16%;
+    --primary-strong: 43 90% 78%;
+    --accent: 207 45% 14%;
+    --accent-foreground: 200 80% 88%;
+    --chart-1: 207 85% 55%;
+    --chart-2: 43 90% 68%;
+    --chart-3: 207 55% 72%;
+    --chart-4: 43 70% 40%;
+    --chart-5: 200 45% 45%;
+  }
+  .dark[data-community='public'] {
+    --primary: 240 5% 90%;
+    --primary-foreground: 240 5.9% 10%;
+    --ring: 240 5% 90%;
+    --primary-soft: 240 4% 16%;
+    --primary-strong: 240 5% 90%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 240 5% 90%;
+    --chart-1: 240 6% 74%;
+    --chart-2: 240 5% 60%;
+    --chart-3: 240 4% 48%;
+    --chart-4: 240 5% 36%;
+    --chart-5: 240 6% 24%;
+  }
 }
 @layer components {
   .nav-link {

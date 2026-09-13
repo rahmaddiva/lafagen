@@ -5,6 +5,7 @@ import { ArrowLeft, LogIn, ShieldCheck } from 'lucide-vue-next';
 import Button from '@/components/ui/button/Button.vue';
 import Input from '@/components/ui/input/Input.vue';
 import Label from '@/components/ui/label/Label.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 
 defineProps({ title: String });
 
@@ -46,9 +47,13 @@ function submit() {
 
 <template>
     <div class="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-8">
-        <div
-            class="w-full max-w-4xl overflow-hidden rounded-2xl border bg-card shadow-lift lg:grid lg:grid-cols-[1.05fr_1fr]"
-        >
+        <div class="relative w-full max-w-4xl">
+            <div class="absolute -top-12 right-0 z-10">
+                <ThemeToggle />
+            </div>
+            <div
+                class="w-full overflow-hidden rounded-2xl border bg-card shadow-lift lg:grid lg:grid-cols-[1.05fr_1fr]"
+            >
             <!--
               Satu elemen identitas untuk kedua lebar: header gradient di ponsel,
               panel kiri di desktop. Sengaja satu elemen — kalau dipecah menjadi
@@ -167,6 +172,7 @@ function submit() {
                     <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                     Kembali pilih komunitas
                 </a>
+            </div>
             </div>
         </div>
     </div>

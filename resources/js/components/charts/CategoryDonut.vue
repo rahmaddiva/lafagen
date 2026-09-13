@@ -1,12 +1,14 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useCommunity } from '@/composables/useCommunity';
+import { useTheme } from '@/composables/useTheme';
 
 const props = defineProps({
     data: { type: Array, default: () => [] },
 });
 
 const { community } = useCommunity();
+const { version } = useTheme();
 
 /**
  * Palet dibaca dari token --chart-1..5 agar tidak ada warna hardcoded.
@@ -23,9 +25,9 @@ function readPalette() {
 }
 
 onMounted(readPalette);
-// Tema komunitas diubah lewat atribut data-community pada <html>; hitung ulang
-// setelah DOM sempat terpengaruh (flush: 'post').
-watch(() => community.value?.key, readPalette, { flush: 'post' });
+// Tema komunitas diubah lewat atribut data-community pada <html>, dan mode
+// gelap menaikkan `version`; hitung ulang setelah DOM sempat terpengaruh.
+watch([() => community.value?.key, version], readPalette, { flush: 'post' });
 
 const total = computed(() => props.data.reduce((s, d) => s + d.total, 0));
 

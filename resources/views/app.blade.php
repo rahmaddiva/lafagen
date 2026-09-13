@@ -4,6 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title inertia>{{ data_get($page, 'props.title', 'Lafagen') }}</title>
+        {{-- Pasang kelas dark sebelum render pertama (anti-FOUC); logika
+             lengkap + toggle ada di resources/js/composables/useTheme.js. --}}
+        <script>
+            (function () {
+                var m = localStorage.getItem('lafagen-theme') || 'system';
+                var d = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', d);
+            })();
+        </script>
         @php($ck = data_get($page, 'props.community.key'))
         {{-- Favicon awal per komunitas; setelah itu disinkronkan di
              resources/js/app.js setiap navigasi Inertia (blade tidak di-render

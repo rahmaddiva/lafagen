@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { onBeforeUnmount, ref } from 'vue';
 import { Users, FileText, ArrowRight } from 'lucide-vue-next';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 
 const props = defineProps({
     communities: { type: Array, default: () => [] },
@@ -61,6 +62,11 @@ onBeforeUnmount(() => {
             class="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary-soft to-transparent"
             aria-hidden="true"
         />
+
+        <!-- Toggle tema di pojok kanan atas -->
+        <div class="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
+            <ThemeToggle />
+        </div>
 
         <div class="relative mx-auto max-w-4xl px-6 py-16 text-center sm:py-24">
             <span
@@ -141,7 +147,7 @@ onBeforeUnmount(() => {
     border-radius: 9999px;
     filter: blur(64px);
     translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 20px);
-    transition: translate 300ms ease-out;
+    transition: translate 300ms ease-out, background-color 200ms;
 }
 
 .blob-teal {
@@ -149,7 +155,7 @@ onBeforeUnmount(() => {
     left: -8rem;
     height: 24rem;
     width: 24rem;
-    background: hsl(166 75% 28% / 0.14);
+    background: var(--blob-teal, hsl(166 75% 28% / 0.14));
     animation: drift-a 16s ease-in-out infinite alternate;
 }
 
@@ -158,7 +164,7 @@ onBeforeUnmount(() => {
     right: -9rem;
     height: 28rem;
     width: 28rem;
-    background: hsl(207 89% 15% / 0.12);
+    background: var(--blob-navy, hsl(207 89% 15% / 0.12));
     animation: drift-b 21s ease-in-out infinite alternate;
 }
 
@@ -167,8 +173,18 @@ onBeforeUnmount(() => {
     left: 30%;
     height: 22rem;
     width: 22rem;
-    background: hsl(43 95% 70% / 0.4);
+    background: var(--blob-peach, hsl(43 95% 70% / 0.4));
     animation: drift-c 25s ease-in-out infinite alternate;
+}
+
+/*
+ * Gelap: Oxford 15% nyaris tak terlihat di latar 4% — navy ditukar biru terang
+ * semi-transparan, peach dinaikkan, teal ditebalkan.
+ */
+:global(.dark) {
+    --blob-teal: hsl(166 70% 40% / 0.22);
+    --blob-navy: hsl(207 85% 55% / 0.18);
+    --blob-peach: hsl(43 95% 70% / 0.16);
 }
 
 .spot {
