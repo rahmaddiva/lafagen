@@ -66,6 +66,7 @@ komunitas aktif (logo FAD / logo GENRE; landing memakai lambang netral
 `resources/css/app.css` (FAD teal; GENRE Oxford Blue `#042948` + Pale Peach
 `#fde5a9`), sedangkan nama/logo di `config/communities.php`. File asli di
 `public/logo_fad.jpg` dan `public/logo_genre.png` sudah tidak dipakai dan boleh
+dihapus.
 
 ## Test
 
