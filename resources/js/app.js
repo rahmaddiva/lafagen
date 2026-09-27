@@ -1,5 +1,6 @@
 import { createApp, h } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
+import 'vue-sonner/style.css';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
 /**

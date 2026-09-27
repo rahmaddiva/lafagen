@@ -1,8 +1,9 @@
 <script setup>
 import { computed, reactive } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, CalendarDays, FileText, Image as ImageIcon, Info, Loader2 } from 'lucide-vue-next';
+import { ArrowLeft, CalendarDays, FileText, Image as ImageIcon, Info } from 'lucide-vue-next';
 import Button from '@/components/ui/button/Button.vue';
+import Spinner from '@/components/ui/spinner/Spinner.vue';
 import Input from '@/components/ui/input/Input.vue';
 import Label from '@/components/ui/label/Label.vue';
 import Textarea from '@/components/ui/textarea/Textarea.vue';
@@ -290,7 +291,7 @@ const seksi = [
                 class="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-2 border-t bg-card/95 px-4 py-3 shadow-card backdrop-blur md:static md:mx-0 md:bottom-auto md:rounded-xl md:border md:px-5 md:z-0"
             >
                 <Button type="submit" class="min-h-[44px] flex-1 md:flex-none" :disabled="form.processing">
-                    <Loader2 v-if="form.processing" class="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Spinner v-if="form.processing" data-icon="inline-start" />
                     <FileText v-else class="h-4 w-4" aria-hidden="true" />
                     {{ form.processing ? 'Menyimpan…' : (isEdit ? 'Simpan Perubahan' : 'Simpan Laporan') }}
                 </Button>

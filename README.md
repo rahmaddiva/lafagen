@@ -6,9 +6,19 @@ dua tema/area terpisah, data antar komunitas terisolasi.
 
 ## Fitur
 
-- Landing pemilihan komunitas dengan statistik tiap komunitas; halaman login dua
-  panel bertema (FAD hijau-teal; GENRE Oxford Blue `#042948` + Pale Peach `#fde5a9`
-  sesuai warna logonya).
+- Landing pemilihan komunitas dengan statistik tiap komunitas, bergaya
+  **neobrutalist**: garis tebal, bayangan blok tanpa blur, sudut 0px, blok warna
+  pekat (FAD teal, GENRE peach/navy), tipografi tebal huruf besar. Halaman login
+  memakai gaya yang sama (panel identitas berwarna komunitas + panel form).
+  Keduanya dihias ornamen geometris pipih (bintang, plus, cincin, coretan,
+  setengah cakram, kisi titik) lewat `components/BrutShapes.vue`.
+- **Dua gaya tampilan di area aplikasi** (dashboard, laporan, kategori,
+  pengguna), dapat ditukar lewat tombol di dashboard: **Biasa** (gaya
+  shadcn-vue: sudut membulat, bayangan halus) dan **Brutal** (neobrutalist:
+  sudut 0px, garis 3px, bayangan blok). Pilihan disimpan di `localStorage`
+  (`lafagen-style`) dan dipasang pada `<html class="brutal">` sebelum render
+  pertama sehingga tidak ada kedipan. Gaya ini hanya mengubah **bentuk**;
+  warna tetap dari token komunitas dan mode gelap tetap berlaku.
 - Navigasi responsif: sidebar ber-ikon di desktop, bottom bar dengan FAB tengah di
   ponsel (termasuk Kategori & Pengguna untuk admin).
 - CRUD laporan proker: judul, kategori, tanggal mulai/selesai, lokasi, deskripsi,
@@ -89,6 +99,49 @@ Sporty" untuk audiens anak & remaja). Warna tidak di-hardcode di komponen:
 semua dibaca dari CSS variables (`--primary`, `--chart-1..5`, `--success`,
 dst.) yang di-override per komunitas lewat atribut `data-community` pada
 `<html>`. Ganti tema cukup di `resources/css/app.css`.
+
+**Pengecualian:** halaman **Landing** dan **Login** memakai gaya neobrutalist
+permanen, bukan "Energik Sporty" — jadi bagian §7.1–7.2 spec di atas tidak lagi
+menggambarkan keduanya. Gayanya di-scope lokal (variabel `--brut-*`, kelas
+`.brut*` di `resources/js/Pages/Landing.vue` dan `Auth/Login.vue`, sedangkan
+primitif bersama `.brut`, `.brut-canvas`, `.brut-toggle`, dan `.brut-block--*`
+ada di `resources/css/app.css`). Warna kartu komunitas memakai teal FAD dan
+peach/navy GENRE dari logo, dengan varian untuk mode gelap. Keduanya sengaja
+tidak memakai token tema `public` karena tujuannya justru memamerkan kedua
+warna komunitas.
+
+**Ornamen hiasan.** `components/BrutShapes.vue` menggambar bentuk geometris
+pipih ala shapes.gallery (bintang, plus, cincin, coretan, setengah cakram, kisi
+titik) sebagai SVG inline — tanpa pustaka, tanpa berkas aset, tanpa gradasi.
+Prop `variant` memilih kerapatan (`landing` lebih ramai, `login` lebih tenang)
+dan `community` memilih aksen warna lewat `--brut-garnish-accent` yang
+didefinisikan bersama `.brut-block--*` di `app.css` (teal untuk FAD; navy di
+mode terang dan peach di mode gelap untuk GENRE, supaya tetap terbaca di atas
+kanvas masing-masing).
+
+Ornamen dikurung dalam wadah `overflow-hidden` dan `aria-hidden` dengan
+`pointer-events: none`. Bentuk yang duduk di sisi kiri/kanan memakai kelas
+**literal** `hidden xl:block` — bukan kelas yang dirangkai dari variabel, karena
+pemindai Tailwind hanya melihat string utuh dan aturan hasil rangkaian akan
+dibuang tanpa error apa pun (kesalahan yang sama dengan `brut-block--*` di
+bawah).
+
+**Dua gaya area aplikasi.** Halaman di dalam `CommunityLayout` (dashboard,
+laporan, kategori, pengguna) punya dua gaya yang dapat ditukar: `classic`
+(bawaan) dan `brutal`. Sakelarnya `resources/js/composables/useStyle.js`
+(disimpan di `localStorage` sebagai `lafagen-style`, dipasang sebagai kelas
+`brutal` pada `<html>`), tombolnya `components/StyleToggle.vue` di hero
+dashboard, dan aturannya blok `html.brutal .app-shell …` di akhir
+`resources/css/app.css`.
+
+Blok itu ditulis **di luar `@layer`** dengan selektor `html.brutal .app-shell …`:
+CSS tak berlapis selalu menang atas CSS berlapis, jadi tidak perlu `!important`
+meski utilitas Tailwind ada di layer `utilities`, dan selektornya yang lebih
+spesifik (0,3,0) mengalahkan utility (0,1,0) tanpa bergantung urutan berkas.
+Semua aturan di-scope ke `.app-shell` (akar `CommunityLayout`) sehingga Landing
+dan Login — yang bergaya brutal permanen lewat kelas `.brut` sendiri — tidak
+ikut terpengaruh. Yang diubah hanya bentuk (radius, lebar garis, bayangan);
+warna tetap dari token komunitas dan mode gelap tetap bekerja.
 
 ## Catatan operasional
 

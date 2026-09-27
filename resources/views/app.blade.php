@@ -11,6 +11,13 @@
                 var m = localStorage.getItem('lafagen-theme') || 'system';
                 var d = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
                 document.documentElement.classList.toggle('dark', d);
+
+                // Gaya tampilan (classic/brutal) — logika di
+                // resources/js/composables/useStyle.js. Dipasang di sini agar
+                // tidak ada kedipan gaya klasik saat halaman dimuat ulang.
+                if (localStorage.getItem('lafagen-style') === 'brutal') {
+                    document.documentElement.classList.add('brutal');
+                }
             })();
         </script>
         @php($ck = data_get($page, 'props.community.key'))

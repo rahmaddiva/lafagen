@@ -1,129 +1,66 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import { onBeforeUnmount, ref } from 'vue';
 import { Users, FileText, ArrowRight } from 'lucide-vue-next';
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import BrutShapes from '@/components/BrutShapes.vue';
 
-const props = defineProps({
+defineProps({
     communities: { type: Array, default: () => [] },
-});
-
-// Tagline diturunkan dari `title` config ("FAD Tanah Laut").
-const tagline = (c) => `Masuk sebagai anggota ${c.title}`;
-
-/**
- * Latar interaktif: tiga blob warna brand (teal FAD, Oxford + peach GENRE)
- * melayang pelan via CSS keyframes dan bergeser mengikuti pointer (parallax
- * lewat properti `translate` — sengaja terpisah dari `transform` animasi agar
- * keduanya saling menumpuk, bukan saling menimpa). Sorotan lembut mengikuti
- * kursor. pointer-events-none: tidak menghalangi klik kartu. Semua efek mati
- * saat prefers-reduced-motion.
- */
-const stage = ref(null);
-let rafId = 0;
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function onPointerMove(e) {
-    if (reduceMotion || rafId) return;
-    rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        const el = stage.value;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        el.style.setProperty('--mx', (x - 0.5).toFixed(3));
-        el.style.setProperty('--my', (y - 0.5).toFixed(3));
-        el.style.setProperty('--px', `${(x * 100).toFixed(1)}%`);
-        el.style.setProperty('--py', `${(y * 100).toFixed(1)}%`);
-    });
-}
-
-onBeforeUnmount(() => {
-    if (rafId) cancelAnimationFrame(rafId);
 });
 </script>
 
 <template>
-    <div
-        ref="stage"
-        class="relative min-h-screen overflow-hidden bg-background"
-        @pointermove="onPointerMove"
-    >
-        <!-- Latar: blob brand + sorotan pointer (dekoratif) -->
-        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-            <span class="blob blob-teal"></span>
-            <span class="blob blob-navy"></span>
-            <span class="blob blob-peach"></span>
-            <span class="spot"></span>
-        </div>
+    <div class="brut brut-canvas relative min-h-screen">
+        <!-- Ornamen hiasan: murni dekoratif, tidak menangkap klik. -->
+        <BrutShapes variant="landing" />
 
-        <div
-            class="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary-soft to-transparent"
-            aria-hidden="true"
-        />
-
-        <!-- Toggle tema di pojok kanan atas -->
         <div class="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
-            <ThemeToggle />
+            <ThemeToggle class="brut-toggle" />
         </div>
 
-        <div class="relative mx-auto max-w-4xl px-6 py-16 text-center sm:py-24">
-            <span
-                class="animate-rise inline-flex items-center rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground"
-            >
-                Kabupaten Tanah Laut
-            </span>
+        <div class="relative mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+            <header class="flex flex-col items-center text-center">
+                <span class="brut-badge animate-rise">Kabupaten Tanah Laut</span>
 
-            <h1
-                class="animate-rise mt-5 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl"
-            >
-                LAFAGEN
-            </h1>
-            <p class="animate-rise mt-3 text-base text-muted-foreground sm:text-lg">
-                Laporan FAD dan GENRE Kabupaten Tanah Laut
-            </p>
+                <h1 class="brut-title animate-rise mt-7">Lafagen</h1>
+                <p class="brut-sub animate-rise mt-5">
+                    Laporan FAD dan GENRE Kabupaten Tanah Laut
+                </p>
+            </header>
 
-            <div class="mt-12 grid gap-6 sm:grid-cols-2">
+            <div class="mt-14 grid gap-8 sm:grid-cols-2">
                 <Link
                     v-for="(c, i) in communities"
                     :key="c.key"
                     :href="`/${c.key}/login`"
-                    class="animate-rise group flex flex-col items-center rounded-2xl border bg-card p-8 text-center shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    class="brut-card animate-rise group"
+                    :class="`brut-block--${c.key}`"
                     :style="{ animationDelay: `${i * 90}ms` }"
                 >
                     <img
                         :src="c.logo"
                         :alt="`Logo ${c.name}`"
                         loading="lazy"
-                        class="h-20 w-20 rounded-2xl bg-white object-contain p-1 ring-1 ring-border"
+                        class="brut-logo"
                     />
 
-                    <h2 class="mt-4 text-xl font-bold text-foreground">{{ c.name }}</h2>
-                    <p class="mt-1 text-sm text-muted-foreground">{{ tagline(c) }}</p>
+                    <h2 class="brut-name">{{ c.short }}</h2>
+                    <p class="brut-tagline">{{ c.name }}</p>
 
-                    <dl class="mt-5 flex items-center gap-4 text-sm">
-                        <div class="flex items-center gap-1.5">
-                            <Users class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <dl class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                        <div class="brut-chip">
+                            <Users class="h-4 w-4" aria-hidden="true" />
                             <dt class="sr-only">Anggota</dt>
-                            <dd class="font-semibold tabular-nums">
-                                {{ c.members }}
-                                <span class="font-normal text-muted-foreground">anggota</span>
-                            </dd>
+                            <dd class="tabular-nums">{{ c.members }} anggota</dd>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <FileText class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                        <div class="brut-chip">
+                            <FileText class="h-4 w-4" aria-hidden="true" />
                             <dt class="sr-only">Laporan</dt>
-                            <dd class="font-semibold tabular-nums">
-                                {{ c.reports }}
-                                <span class="font-normal text-muted-foreground">laporan</span>
-                            </dd>
+                            <dd class="tabular-nums">{{ c.reports }} laporan</dd>
                         </div>
                     </dl>
 
-                    <span
-                        class="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-primary"
-                    >
+                    <span class="brut-cta">
                         Masuk
                         <ArrowRight
                             class="h-4 w-4 transition-transform group-hover:translate-x-1"
@@ -138,84 +75,142 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /*
- * Warna brand FAD (166 75% 28%) dan GENRE (207 89% 15% / peach 43 95% 70%)
- * di sini dekoratif-sengaja: halaman landing bertema `public` (netral) tetapi
- * justru ingin memperlihatkan dua warna komunitasnya. Bukan token tema.
+ * Neobrutalism: bidang warna pekat, garis tebal, bayangan blok tanpa blur,
+ * sudut 0px, tipografi tebal huruf besar. Primitif bersama (.brut, .brut-canvas,
+ * .brut-toggle) ada di resources/css/app.css — dipakai juga oleh halaman login.
+ * Sisanya lokal ke halaman ini.
  */
-.blob {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(64px);
-    translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 20px);
-    transition: translate 300ms ease-out, background-color 200ms;
+
+/* --- Kop ------------------------------------------------------------- */
+
+.brut-badge {
+    display: inline-block;
+    border: 3px solid var(--brut-ink);
+    border-radius: 0;
+    background: var(--brut-pop);
+    color: #000000;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+    box-shadow: 4px 4px 0 var(--brut-ink);
 }
 
-.blob-teal {
-    top: -10rem;
-    left: -8rem;
-    height: 24rem;
-    width: 24rem;
-    background: var(--blob-teal, hsl(166 75% 28% / 0.14));
-    animation: drift-a 16s ease-in-out infinite alternate;
+.brut-title {
+    font-size: clamp(3.25rem, 15vw, 7.5rem);
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    text-shadow: 6px 6px 0 var(--brut-pop);
 }
 
-.blob-navy {
-    top: 16%;
-    right: -9rem;
-    height: 28rem;
-    width: 28rem;
-    background: var(--blob-navy, hsl(207 89% 15% / 0.12));
-    animation: drift-b 21s ease-in-out infinite alternate;
+.brut-sub {
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
-.blob-peach {
-    bottom: -9rem;
-    left: 30%;
-    height: 22rem;
-    width: 22rem;
-    background: var(--blob-peach, hsl(43 95% 70% / 0.4));
-    animation: drift-c 25s ease-in-out infinite alternate;
+/* --- Kartu komunitas ------------------------------------------------- */
+
+.brut-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 3px solid var(--brut-ink);
+    border-radius: 0;
+    background: var(--brut-block-bg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    box-shadow: 8px 8px 0 var(--brut-ink);
+    transition:
+        transform 120ms linear,
+        box-shadow 120ms linear;
 }
 
-/*
- * Gelap: Oxford 15% nyaris tak terlihat di latar 4% — navy ditukar biru terang
- * semi-transparan, peach dinaikkan, teal ditebalkan.
- */
-:global(.dark) {
-    --blob-teal: hsl(166 70% 40% / 0.22);
-    --blob-navy: hsl(207 85% 55% / 0.18);
-    --blob-peach: hsl(43 95% 70% / 0.16);
-}
+/* Warna blok komunitas (--brut-ink + --brut-block-bg) ada di app.css,
+   dipakai bersama panel identitas halaman login. */
 
-.spot {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-        38rem circle at var(--px, 50%) var(--py, 28%),
-        hsl(var(--primary) / 0.06),
-        transparent 70%
-    );
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    @keyframes drift-a {
-        from { transform: translate3d(0, 0, 0) scale(1); }
-        to   { transform: translate3d(60px, 40px, 0) scale(1.15); }
-    }
-    @keyframes drift-b {
-        from { transform: translate3d(0, 0, 0) scale(1); }
-        to   { transform: translate3d(-70px, 30px, 0) scale(1.1); }
-    }
-    @keyframes drift-c {
-        from { transform: translate3d(0, 0, 0) scale(1); }
-        to   { transform: translate3d(40px, -50px, 0) scale(1.2); }
+@media (hover: hover) {
+    .brut-card:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 11px 11px 0 var(--brut-ink);
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .blob {
-        translate: none;
-        transition: none;
-    }
+/* Tombol mekanis: kartu turun menutup bayangannya. */
+.brut-card:active {
+    transform: translate(8px, 8px);
+    box-shadow: 0 0 0 var(--brut-ink);
 }
+
+.brut-card:focus-visible {
+    outline: 3px solid var(--brut-ink);
+    outline-offset: 4px;
+}
+
+.brut-logo {
+    height: 5.5rem;
+    width: 5.5rem;
+    border: 3px solid var(--brut-ink);
+    border-radius: 0;
+    /* Latar putih tetap: logo ber-transparan agar terbaca di teal maupun navy. */
+    background: #ffffff;
+    object-fit: contain;
+    padding: 0.4rem;
+    box-shadow: 4px 4px 0 var(--brut-ink);
+}
+
+.brut-name {
+    margin-top: 1.25rem;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.brut-tagline {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.brut-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2px solid var(--brut-ink);
+    border-radius: 0;
+    background: var(--brut-surface);
+    color: var(--brut-ink);
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.brut-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 1.75rem;
+    border: 3px solid var(--brut-ink);
+    border-radius: 0;
+    background: var(--brut-ink);
+    color: var(--brut-block-bg);
+    padding: 0 1.4rem;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* --- Toggle tema ----------------------------------------------------- */
+/* Gaya .brut-toggle ada di app.css (dipakai bersama halaman login). */
 </style>

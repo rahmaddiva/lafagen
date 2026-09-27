@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 /**
  * Mode gelap: kelas `dark` pada <html>, pilihan disimpan di localStorage,
@@ -18,8 +18,13 @@ function isDark() {
     return mode.value === 'dark' || (mode.value === 'system' && mq.matches);
 }
 
+// Ref, bukan computed: mq.matches tidak reaktif, jadi statusnya disalin setiap
+// apply() — termasuk saat preferensi OS berubah sementara mode 'system'.
+const dark = ref(isDark());
+
 function apply() {
-    document.documentElement.classList.toggle('dark', isDark());
+    dark.value = isDark();
+    document.documentElement.classList.toggle('dark', dark.value);
     version.value++;
 }
 
@@ -28,8 +33,6 @@ mq.addEventListener('change', () => {
 });
 
 export function useTheme() {
-    const dark = computed(() => isDark());
-
     function setMode(next) {
         mode.value = TEMA.includes(next) ? next : 'system';
         localStorage.setItem('lafagen-theme', mode.value);

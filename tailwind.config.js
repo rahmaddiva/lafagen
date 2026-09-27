@@ -10,6 +10,12 @@ export default {
         './resources/**/*.js',
         './resources/**/*.vue',
     ],
+    /*
+     * Kelas blok komunitas dirangkai dinamis (`brut-block--${key}`), jadi
+     * pemindai Tailwind tidak pernah melihatnya sebagai literal dan aturannya
+     * akan dibuang — kartu landing kehilangan warnanya tanpa error apa pun.
+     */
+    safelist: ['brut-block--fad', 'brut-block--genre'],
     theme: {
     	extend: {
     		fontFamily: {

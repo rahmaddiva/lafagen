@@ -6,6 +6,7 @@ import { watch } from 'vue';
 import { LayoutDashboard, FileText, Tags, Users, LogOut } from 'lucide-vue-next';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import Button from '@/components/ui/button/Button.vue';
+import Spinner from '@/components/ui/spinner/Spinner.vue';
 import Separator from '@/components/ui/separator/Separator.vue';
 import BottomNav from '@/components/BottomNav.vue';
 import NavItem from '@/components/NavItem.vue';
@@ -71,7 +72,7 @@ watch(
 </script>
 
 <template>
-    <div class="flex min-h-screen bg-background">
+    <div class="app-shell flex min-h-screen bg-background">
         <a
             href="#konten"
             class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
@@ -133,7 +134,8 @@ watch(
                         class="w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         :disabled="logoutForm.processing"
                     >
-                        <LogOut class="mr-2 h-4 w-4" aria-hidden="true" />
+                        <Spinner v-if="logoutForm.processing" data-icon="inline-start" />
+                        <LogOut v-else data-icon="inline-start" aria-hidden="true" />
                         Keluar
                     </Button>
                 </form>
@@ -167,7 +169,8 @@ watch(
                         aria-label="Keluar"
                         class="h-11 w-11 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
-                        <LogOut class="h-5 w-5" aria-hidden="true" />
+                        <Spinner v-if="logoutForm.processing" />
+                        <LogOut v-else class="h-5 w-5" aria-hidden="true" />
                     </Button>
                 </div>
             </header>

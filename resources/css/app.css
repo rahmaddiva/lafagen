@@ -3,6 +3,7 @@
 @tailwind utilities;
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
@@ -42,6 +43,7 @@
     --radius: 0.75rem
   }
   .dark {
+    color-scheme: dark;
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3.9%;
@@ -188,6 +190,143 @@
   .nav-link-active {
     @apply bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground;
   }
+
+  /*
+   * Primitif neobrutalist, dipakai halaman Landing dan Login (keduanya di luar
+   * sistem token komunitas, jadi sengaja tidak memakai --primary/--card).
+   * Kelas .brut membuka variabelnya; .brut-canvas diberi bareng .brut.
+   */
+  .brut {
+    --brut-canvas: #fffdf5;
+    --brut-ink: #000000;
+    --brut-surface: #ffffff;
+    --brut-pop: #ffd93d;
+    --brut-pop-ink: #000000;
+    --brut-danger: #b3261e;
+    --brut-danger-soft: #fdecec;
+
+    border-radius: 0;
+    background-color: var(--brut-canvas);
+    color: var(--brut-ink);
+  }
+
+  .dark .brut {
+    --brut-canvas: #0a0a0a;
+    --brut-ink: #fafafa;
+    --brut-surface: #18181b;
+    /* Merah 60% L terlalu gelap di atas kanvas 4% L; dinaikkan agar AA. */
+    --brut-danger: #ff6b6b;
+    --brut-danger-soft: #2a1113;
+  }
+
+  /*
+   * Kanvas kisi. Sengaja di layer utilities (bukan components) supaya utility
+   * Tailwind di kelas halaman — bg-*, rounded-*, shadow-* — masih bisa
+   * menimpanya. Memakai linear-gradient bukan sebagai fade warna, hanya garis
+   * rambut 1px sebagai pola.
+   */
+  .brut-canvas {
+    background-image:
+      linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .dark .brut-canvas {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  }
+
+  /* Warna blok komunitas, dipakai kartu landing dan panel login. Ditulis di
+     layer utilities bersama .brut (yang menetapkan --brut-ink netral), sehingga
+     urutannya deterministik: .brut dulu, lalu varian komunitas. */
+  .brut-block--fad {
+    --brut-ink: #000000;
+    --brut-block-bg: #14b8a6;
+    --brut-on-block: #000000;
+    --brut-block-muted: rgb(0 0 0 / 0.06);
+  }
+
+  .brut-block--genre {
+    --brut-ink: #042948;
+    --brut-block-bg: #fde5a9;
+    --brut-on-block: #042948;
+    --brut-block-muted: rgb(4 41 72 / 0.08);
+  }
+
+  /* Gelap: teal diturunkan agar teks putih tetap AA; navy GENRE tetap navy. */
+  .dark .brut-block--fad {
+    --brut-ink: #fafafa;
+    --brut-block-bg: #0f766e;
+    --brut-on-block: #ffffff;
+    /* Overlay gelap, bukan terang: lapisan putih akan menaikkan luminansi teal
+       dan menjatuhkan kontras teks putih chip ke 4,35:1 (gagal AA). */
+    --brut-block-muted: rgb(0 0 0 / 0.18);
+  }
+
+  .dark .brut-block--genre {
+    --brut-ink: #fde5a9;
+    --brut-block-bg: #042948;
+    --brut-on-block: #fde5a9;
+    --brut-block-muted: rgb(253 229 169 / 0.14);
+  }
+
+  /*
+   * Aksen ornamen hiasan (BrutShapes). Dipilih agar tetap terbaca di atas
+   * kanvas masing-masing: peach GENRE nyaris hilang di atas krem, jadi di mode
+   * terang dipakai navy-nya, dan sebaliknya di mode gelap.
+   */
+  .brut-block--fad {
+    --brut-garnish-accent: #0d9488;
+  }
+
+  .brut-block--genre {
+    --brut-garnish-accent: #042948;
+  }
+
+  .dark .brut-block--fad {
+    --brut-garnish-accent: #2dd4bf;
+  }
+
+  .dark .brut-block--genre {
+    --brut-garnish-accent: #fde5a9;
+  }
+
+  /* Kelas jatuh ke elemen root <button> ThemeToggle — tanpa descendant.
+     ThemeToggle merangkai kelasnya lewat `cn()`, jadi tailwind-merge membuang
+     h-9/w-9/rounded-md miliknya. Yang tersisa adalah max-md:* (basis 0,1,0)
+     dan focus-visible:* (basis 0,2,0); selektornya di bawah sengaja dinaikkan
+     ke 0,2,0 agar tidak kalah oleh utility di layer utilities. */
+  button.brut-toggle {
+    height: 2.75rem;
+    width: 2.75rem;
+    border: 3px solid var(--brut-ink);
+    border-radius: 0;
+    background: var(--brut-surface);
+    color: var(--brut-ink);
+    box-shadow: 4px 4px 0 var(--brut-ink);
+    transition:
+      transform 120ms linear,
+      box-shadow 120ms linear,
+      background-color 120ms linear;
+  }
+
+  button.brut-toggle:hover {
+    background: var(--brut-pop);
+    color: #000000;
+  }
+
+  button.brut-toggle:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--brut-ink);
+  }
+
+  /* 44px di semua lebar, bukan hanya max-md — target sentuh seragam. */
+  button.brut-toggle:focus-visible {
+    outline: 3px solid var(--brut-ink);
+    outline-offset: 4px;
+  }
 }
 @layer utilities {
   @media (prefers-reduced-motion: no-preference) {
@@ -223,4 +362,146 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/*
+ * ============================================================================
+ * Gaya "brutal" untuk halaman aplikasi (Dashboard, Laporan, Kategori,
+ * Pengguna, Form).
+ *
+ * Kelas `brutal` dipasang pada <html> oleh useStyle.js — dan oleh blade
+ * sebelum render pertama — sehingga berlaku lintas halaman lewat Inertia tanpa
+ * kedipan. Semua aturan di-scope ke `.app-shell` (akar CommunityLayout), jadi
+ * Landing dan Login tidak terpengaruh; keduanya sudah bergaya brutal lewat
+ * kelas .brut sendiri.
+ *
+ * Ditulis di luar @layer: CSS tak berlapis selalu menang atas CSS berlapis,
+ * jadi tidak perlu !important meski utilitas Tailwind ada di layer utilities.
+ * Yang diubah hanya bentuk — radius, lebar garis, bayangan — sedangkan warna
+ * tetap dari token komunitas (FAD/GENRE) dan mode gelap tetap bekerja.
+ * ============================================================================
+ */
+
+.app-shell {
+  --brutal-line: hsl(var(--foreground) / 0.85);
+}
+
+/* Kanvas: kisi halus, sejalan dengan Landing dan Login. */
+html.brutal .app-shell {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+html.brutal.dark .app-shell {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+}
+
+/* --- Sudut 0px pada permukaan & kontrol --------------------------------
+   Sengaja daftar putih, bukan `*`: elemen bulat (avatar inisial, FAB tengah,
+   titik status) harus tetap bulat supaya tidak berubah jadi kotak aneh. */
+
+html.brutal .app-shell aside,
+html.brutal .app-shell header,
+html.brutal .app-shell nav,
+html.brutal .app-shell main,
+html.brutal .app-shell section,
+html.brutal .app-shell article,
+html.brutal .app-shell button,
+html.brutal .app-shell input,
+html.brutal .app-shell select,
+html.brutal .app-shell textarea,
+html.brutal .app-shell .rounded-md,
+html.brutal .app-shell .rounded-lg,
+html.brutal .app-shell .rounded-xl,
+html.brutal .app-shell .rounded-2xl,
+html.brutal .app-shell .nav-link,
+html.brutal .app-shell li > a,
+html.brutal .app-shell figure,
+html.brutal .app-shell figcaption,
+html.brutal .app-shell img {
+  border-radius: 0;
+}
+
+/* --- Garis tebal ------------------------------------------------------- */
+
+html.brutal .app-shell .border,
+html.brutal .app-shell aside,
+html.brutal .app-shell header,
+html.brutal .app-shell nav[aria-label='Navigasi utama'],
+html.brutal .app-shell .border-input {
+  border-width: 3px;
+  border-color: var(--brutal-line);
+}
+
+html.brutal .app-shell .border-t {
+  border-top-width: 3px;
+  border-top-color: var(--brutal-line);
+}
+
+html.brutal .app-shell .border-b {
+  border-bottom-width: 3px;
+  border-bottom-color: var(--brutal-line);
+}
+
+html.brutal .app-shell .border-l {
+  border-left-width: 3px;
+  border-left-color: var(--brutal-line);
+}
+
+html.brutal .app-shell .border-r {
+  border-right-width: 3px;
+  border-right-color: var(--brutal-line);
+}
+
+/* --- Bayangan blok tanpa blur ------------------------------------------ */
+
+html.brutal .app-shell .shadow-card,
+html.brutal .app-shell .rounded-xl.border,
+html.brutal .app-shell .rounded-2xl.border {
+  box-shadow: 5px 5px 0 var(--brutal-line);
+  transition:
+    transform 120ms linear,
+    box-shadow 120ms linear;
+}
+
+html.brutal .app-shell .shadow,
+html.brutal .app-shell .shadow-sm {
+  box-shadow: 4px 4px 0 var(--brutal-line);
+}
+
+html.brutal .app-shell .shadow-lift {
+  box-shadow: 7px 7px 0 var(--brutal-line);
+}
+
+/* --- Navigasi ---------------------------------------------------------- */
+
+html.brutal .app-shell .nav-link-active,
+html.brutal .app-shell [aria-current='page'] {
+  border: 3px solid var(--brutal-line);
+  box-shadow: 3px 3px 0 var(--brutal-line);
+  font-weight: 800;
+}
+
+/* --- Kontrol: tekan mekanis -------------------------------------------- */
+
+@media (hover: hover) {
+  html.brutal .app-shell a.shadow-card:hover,
+  html.brutal .app-shell .shadow-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--brutal-line);
+  }
+}
+
+/*
+ * Sakelar gaya (StyleToggle) memakai tombol ber-border + teks, bukan `size=icon`,
+ * sehingga lebar pastinya variatif — `aria-pressed` memberi pengait untuk
+ * mempertegas keadaan aktif tanpa mengubah tata letak.
+ */
+html.brutal .app-shell button[aria-pressed='true'] {
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--brutal-line);
 }
