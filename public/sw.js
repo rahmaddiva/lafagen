@@ -6,13 +6,14 @@
  *   pernah disentuh, jadi tidak ada risiko respons mutasi ter-cache.
  * - Hanya aset statis & build Vite (/build, /icons, /images, ekstensi aset)
  *   yang di-cache. HTML/respons Inertia & JSON TIDAK di-cache.
- * - Navigasi dokumen: network-first, fallback ke shell "/" saat offline.
+ * - Navigasi dokumen: network-first, fallback ke halaman statis /offline.html
+ *   saat offline (BUKAN "/" agar tidak menyimpan HTML terautentikasi).
  *
  * SW hanya aktif di secure context (HTTPS / localhost). Membuka lewat
  * http://<IP-LAN>:8000 tidak akan meregistrasi SW — uji nyata butuh HTTPS
- * (mis. ngrok) atau localhost.
+ * (mis. cloudflared/ngrok) atau localhost.
  */
-const VERSION = 'lafagen-v1';
+const VERSION = 'lafagen-v2';
 const PRECACHE = `${VERSION}-precache`;
 const RUNTIME = `${VERSION}-runtime`;
 
