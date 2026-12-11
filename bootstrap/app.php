@@ -11,6 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Di balik tunnel HTTPS lokal (cloudflared/ngrok di 127.0.0.1), percayai
+        // proxy loopback agar X-Forwarded-Proto=https dihormati → URL aset jadi
+        // https:// (bukan http://), menghindari mixed content & PWA gagal install.
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1'],
+            headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_HOST
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
