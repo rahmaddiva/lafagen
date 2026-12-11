@@ -48,7 +48,7 @@ tidak realistis di lingkungan lokal ini.
 - **Ikon** di `public/icons/` — 192 & 512 px, varian `any` (sudut membulat) dan
   `maskable` (safe zone ~80%), ditambah `apple-touch-icon` 180 px. Sumber: logo
   `public/images/{fad,genre}.png`; netral memakai monogram "L". Regenerate dengan
-  `php tmp-shots/gen-icons.php` (butuh ekstensi GD).
+  `php scripts/gen-icons.php` (butuh ekstensi GD).
 - **Service worker** `public/sw.js` — hanya aktif di build produksi
   (`import.meta.env.PROD`) dan secure context. Hanya meng-cache aset statis/build
   same-origin (GET); **tidak** meng-cache HTML/respons Inertia/XHR maupun
