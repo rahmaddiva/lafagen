@@ -301,7 +301,10 @@ function confirmDelete() {
                         <div class="space-y-1.5">
                             <Label for="u-password">Password</Label>
                             <p v-if="isEdit" id="u-password-hint" class="text-xs text-muted-foreground">
-                                Kosongkan jika tidak ingin mengubah password.
+                                Kosongkan jika tidak ingin mengubah password. Minimal 8 karakter, kombinasi huruf besar &amp; kecil serta angka.
+                            </p>
+                            <p v-else class="text-xs text-muted-foreground">
+                                Minimal 8 karakter, kombinasi huruf besar &amp; kecil serta angka.
                             </p>
                             <Input
                                 id="u-password"

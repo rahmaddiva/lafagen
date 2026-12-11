@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -17,7 +18,7 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', Password::defaults()],
             'role' => ['required', 'in:admin,anggota'],
         ];
     }
@@ -27,6 +28,9 @@ class StoreUserRequest extends FormRequest
         return [
             'email.unique' => 'Email sudah terdaftar.',
             'password.min' => 'Password minimal 8 karakter.',
+            'password.letters' => 'Password harus memuat huruf.',
+            'password.mixed' => 'Password harus memuat huruf besar dan huruf kecil.',
+            'password.numbers' => 'Password harus memuat angka.',
         ];
     }
 }

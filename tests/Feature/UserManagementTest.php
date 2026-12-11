@@ -23,7 +23,7 @@ class UserManagementTest extends TestCase
     {
         $u = User::factory()->create(['community' => Community::FAD, 'role' => 'anggota']);
         $this->actingAs($u)->get('/fad/users')->assertForbidden();
-        $this->actingAs($u)->post('/fad/users', ['name' => 'X', 'email' => 'x@x.test', 'password' => 'secret123'])
+        $this->actingAs($u)->post('/fad/users', ['name' => 'X', 'email' => 'x@x.test', 'password' => 'Secret123'])
             ->assertForbidden();
     }
 
@@ -33,14 +33,14 @@ class UserManagementTest extends TestCase
         $this->actingAs($admin)->post('/fad/users', [
             'name' => 'Anggota Baru',
             'email' => 'baru@lafagen.test',
-            'password' => 'secret123',
+            'password' => 'Secret123',
             'role' => 'anggota',
         ])->assertRedirect('/fad/users');
 
         $user = User::where('email', 'baru@lafagen.test')->firstOrFail();
         $this->assertSame(Community::FAD, $user->community);
         $this->assertSame('anggota', $user->role->value);
-        $this->assertTrue(password_verify('secret123', $user->password));
+        $this->assertTrue(password_verify('Secret123', $user->password));
     }
 
     public function test_index_scoped_to_admin_community(): void
@@ -135,7 +135,22 @@ class UserManagementTest extends TestCase
         $admin = $this->admin();
         User::factory()->create(['community' => Community::FAD, 'email' => 'dipakai@lafagen.test']);
         $this->actingAs($admin)->post('/fad/users', [
-            'name' => 'X', 'email' => 'dipakai@lafagen.test', 'password' => 'secret123', 'role' => 'anggota',
+            'name' => 'X', 'email' => 'dipakai@lafagen.test', 'password' => 'Secret123', 'role' => 'anggota',
         ])->assertSessionHasErrors('email');
+    }
+
+    public function test_admin_create_rejects_weak_password(): void
+    {
+        $admin = $this->admin();
+
+        // Huruf kecil + angka tanpa huruf besar → ditolak kebijakan kombinasi.
+        $this->actingAs($admin)->post('/fad/users', [
+            'name' => 'Lemah',
+            'email' => 'lemah@lafagen.test',
+            'password' => 'secret123',
+            'role' => 'anggota',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertNull(User::where('email', 'lemah@lafagen.test')->first());
     }
 }
