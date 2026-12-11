@@ -191,142 +191,7 @@
     @apply bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground;
   }
 
-  /*
-   * Primitif neobrutalist, dipakai halaman Landing dan Login (keduanya di luar
-   * sistem token komunitas, jadi sengaja tidak memakai --primary/--card).
-   * Kelas .brut membuka variabelnya; .brut-canvas diberi bareng .brut.
-   */
-  .brut {
-    --brut-canvas: #fffdf5;
-    --brut-ink: #000000;
-    --brut-surface: #ffffff;
-    --brut-pop: #ffd93d;
-    --brut-pop-ink: #000000;
-    --brut-danger: #b3261e;
-    --brut-danger-soft: #fdecec;
 
-    border-radius: 0;
-    background-color: var(--brut-canvas);
-    color: var(--brut-ink);
-  }
-
-  .dark .brut {
-    --brut-canvas: #0a0a0a;
-    --brut-ink: #fafafa;
-    --brut-surface: #18181b;
-    /* Merah 60% L terlalu gelap di atas kanvas 4% L; dinaikkan agar AA. */
-    --brut-danger: #ff6b6b;
-    --brut-danger-soft: #2a1113;
-  }
-
-  /*
-   * Kanvas kisi. Sengaja di layer utilities (bukan components) supaya utility
-   * Tailwind di kelas halaman — bg-*, rounded-*, shadow-* — masih bisa
-   * menimpanya. Memakai linear-gradient bukan sebagai fade warna, hanya garis
-   * rambut 1px sebagai pola.
-   */
-  .brut-canvas {
-    background-image:
-      linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  .dark .brut-canvas {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  }
-
-  /* Warna blok komunitas, dipakai kartu landing dan panel login. Ditulis di
-     layer utilities bersama .brut (yang menetapkan --brut-ink netral), sehingga
-     urutannya deterministik: .brut dulu, lalu varian komunitas. */
-  .brut-block--fad {
-    --brut-ink: #000000;
-    --brut-block-bg: #14b8a6;
-    --brut-on-block: #000000;
-    --brut-block-muted: rgb(0 0 0 / 0.06);
-  }
-
-  .brut-block--genre {
-    --brut-ink: #042948;
-    --brut-block-bg: #fde5a9;
-    --brut-on-block: #042948;
-    --brut-block-muted: rgb(4 41 72 / 0.08);
-  }
-
-  /* Gelap: teal diturunkan agar teks putih tetap AA; navy GENRE tetap navy. */
-  .dark .brut-block--fad {
-    --brut-ink: #fafafa;
-    --brut-block-bg: #0f766e;
-    --brut-on-block: #ffffff;
-    /* Overlay gelap, bukan terang: lapisan putih akan menaikkan luminansi teal
-       dan menjatuhkan kontras teks putih chip ke 4,35:1 (gagal AA). */
-    --brut-block-muted: rgb(0 0 0 / 0.18);
-  }
-
-  .dark .brut-block--genre {
-    --brut-ink: #fde5a9;
-    --brut-block-bg: #042948;
-    --brut-on-block: #fde5a9;
-    --brut-block-muted: rgb(253 229 169 / 0.14);
-  }
-
-  /*
-   * Aksen ornamen hiasan (BrutShapes). Dipilih agar tetap terbaca di atas
-   * kanvas masing-masing: peach GENRE nyaris hilang di atas krem, jadi di mode
-   * terang dipakai navy-nya, dan sebaliknya di mode gelap.
-   */
-  .brut-block--fad {
-    --brut-garnish-accent: #0d9488;
-  }
-
-  .brut-block--genre {
-    --brut-garnish-accent: #042948;
-  }
-
-  .dark .brut-block--fad {
-    --brut-garnish-accent: #2dd4bf;
-  }
-
-  .dark .brut-block--genre {
-    --brut-garnish-accent: #fde5a9;
-  }
-
-  /* Kelas jatuh ke elemen root <button> ThemeToggle — tanpa descendant.
-     ThemeToggle merangkai kelasnya lewat `cn()`, jadi tailwind-merge membuang
-     h-9/w-9/rounded-md miliknya. Yang tersisa adalah max-md:* (basis 0,1,0)
-     dan focus-visible:* (basis 0,2,0); selektornya di bawah sengaja dinaikkan
-     ke 0,2,0 agar tidak kalah oleh utility di layer utilities. */
-  button.brut-toggle {
-    height: 2.75rem;
-    width: 2.75rem;
-    border: 3px solid var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-surface);
-    color: var(--brut-ink);
-    box-shadow: 4px 4px 0 var(--brut-ink);
-    transition:
-      transform 120ms linear,
-      box-shadow 120ms linear,
-      background-color 120ms linear;
-  }
-
-  button.brut-toggle:hover {
-    background: var(--brut-pop);
-    color: #000000;
-  }
-
-  button.brut-toggle:active {
-    transform: translate(4px, 4px);
-    box-shadow: 0 0 0 var(--brut-ink);
-  }
-
-  /* 44px di semua lebar, bukan hanya max-md — target sentuh seragam. */
-  button.brut-toggle:focus-visible {
-    outline: 3px solid var(--brut-ink);
-    outline-offset: 4px;
-  }
 }
 @layer utilities {
   @media (prefers-reduced-motion: no-preference) {
@@ -505,3 +370,346 @@ html.brutal .app-shell button[aria-pressed='true'] {
   font-weight: 800;
   box-shadow: 3px 3px 0 var(--brutal-line);
 }
+
+
+/*
+ * ============================================================================
+ * "Sticker kit" — sistem visual bersama halaman publik (Landing & Login),
+ * diadaptasi dari rppssk: border ink tebal, bayangan blok tanpa blur, radius
+ * 12–20px, chip pill. Satu sumber kebenaran supaya perbaikan mode gelap cukup
+ * sekali. Root `.sticker-kit` membuka token; mode gelap lewat kelas `dark`
+ * pada <html>.
+ *
+ * Ditulis DI LUAR @layer: CSS tak berlapis menang atas utility Tailwind, jadi
+ * komponen form (input dkk.) tidak kalah oleh `border-input`/`rounded-md`
+ * bawaan komponen shadcn — pola sama seperti blok `.app-shell` di atas.
+ * ============================================================================
+ */
+.sticker-kit {
+  --sk-paper: #fdfdff;
+  --sk-card: #ffffff;
+  --sk-line: #241f3a;
+  --sk-text: #241f3a;
+  --sk-text-2: #4a4458;
+  --sk-muted: #6e6259;
+  --sk-ink: #241f3a;
+  --sk-tomato: #ff5a36;
+  --sk-tomato-strong: #e54a2a;
+  --sk-sunflower: #ffc93c;
+  --sk-electric: #2e6bff;
+  --sk-mint: #2fd6a8;
+  --sk-danger: #b3261e;
+  --sk-danger-soft: #fdecec;
+  --sk-sh-sm: 2px 2px 0 #241f3a;
+  --sk-sh-md: 4px 4px 0 #241f3a;
+  --sk-sh-lg: 6px 6px 0 #241f3a;
+  --sk-wm: rgb(36 31 58 / 0.06);
+  /* Aksen komunitas — nilai default = FAD; lihat .sk-accent--*. */
+  --sk-accent-bg: #14b8a6;
+  --sk-accent-ink: #04211d;
+  --sk-accent-soft: #ccfbf1;
+  --sk-cta: #0f766e;
+  --sk-cta-ink: #ffffff;
+
+  background: var(--sk-paper);
+  color: var(--sk-text);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html.dark .sticker-kit {
+  --sk-paper: #241f3a;
+  --sk-card: #2a2545;
+  --sk-line: #5b547e;
+  --sk-text: #f5f5f7;
+  --sk-text-2: #c8c5d4;
+  --sk-muted: #a79fb8;
+  --sk-sh-sm: 2px 2px 0 rgb(0 0 0 / 0.55);
+  --sk-sh-md: 4px 4px 0 rgb(0 0 0 / 0.55);
+  --sk-sh-lg: 6px 6px 0 rgb(0 0 0 / 0.6);
+  --sk-wm: rgb(255 255 255 / 0.06);
+  --sk-danger: #ff6b6b;
+  --sk-danger-soft: #2a1113;
+  --sk-accent-bg: #0f766e;
+  --sk-accent-ink: #ffffff;
+  --sk-accent-soft: #14524a;
+}
+
+/* Aksen per komunitas (kartu Landing + panel identitas Login). */
+.sticker-kit .sk-accent--fad {
+  --sk-accent-bg: #14b8a6;
+  --sk-accent-ink: #04211d;
+  --sk-accent-soft: #ccfbf1;
+  --sk-cta: #0f766e;
+  --sk-cta-ink: #ffffff;
+}
+.sticker-kit .sk-accent--genre {
+  --sk-accent-bg: #fde5a9;
+  --sk-accent-ink: #042948;
+  --sk-accent-soft: #fde5a9;
+  --sk-cta: #042948;
+  --sk-cta-ink: #ffffff;
+}
+html.dark .sticker-kit .sk-accent--fad {
+  --sk-accent-bg: #0f766e;
+  --sk-accent-ink: #ffffff;
+  --sk-accent-soft: #14524a;
+}
+html.dark .sticker-kit .sk-accent--genre {
+  --sk-accent-bg: #fde5a9;
+  --sk-accent-ink: #042948;
+  --sk-accent-soft: #524628;
+  --sk-cta: #2b5d92;
+}
+
+/* Tipografi. */
+.sk-title,
+.sk-h2,
+.sk-name {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--sk-text);
+}
+.sk-title { line-height: 1; }
+.sk-h2 { font-size: clamp(1.6rem, 3vw, 2rem); line-height: 1.15; }
+.sk-name { font-size: clamp(1.9rem, 4vw, 2.4rem); line-height: 1.1; margin-top: 1.35rem; }
+.sk-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sk-muted);
+}
+.sk-kicker-chip {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sk-tagline {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--sk-text-2);
+}
+.sk-foot {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--sk-muted);
+}
+
+/* Chip pill. */
+.sk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--sk-line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--sk-ink);
+}
+.sk-chip--sun { background: var(--sk-sunflower); box-shadow: 2px 2px 0 #241f3a; }
+.sk-chip--mint { background: var(--sk-mint); box-shadow: 2px 2px 0 #241f3a; }
+.sk-chip--ink { background: var(--sk-ink); color: #f5f5f7; }
+html.dark .sk-chip--ink { background: #4f4874; border-color: #6f68a0; }
+
+/* Tombol sticker. */
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.35rem;
+  border: 2px solid var(--sk-line);
+  border-radius: 12px;
+  box-shadow: var(--sk-sh-md);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.sk-btn:hover { transform: translate(2px, 2px); box-shadow: none; }
+.sk-btn:active { transform: translate(3px, 3px); }
+.sk-btn:focus-visible { outline: 3px solid var(--sk-electric); outline-offset: 3px; }
+.sk-btn--tomato { background: var(--sk-tomato); }
+.sk-btn--tomato:hover { background: var(--sk-tomato-strong); }
+.sk-btn--electric { background: var(--sk-electric); }
+.sk-btn--ghost { background: var(--sk-card); color: var(--sk-text); }
+.sk-btn--ghost:hover { background: var(--sk-sunflower); color: #241f3a; }
+
+/* Permukaan sticker (hero Landing, kartu Login). */
+.sk-panel {
+  background: var(--sk-card);
+  border: 3px solid var(--sk-line);
+  border-radius: 20px;
+  box-shadow: var(--sk-sh-lg);
+}
+
+/* Kartu komunitas Landing. */
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.75rem 1.75rem;
+  background: var(--sk-card);
+  border: 3px solid var(--sk-line);
+  border-radius: 20px;
+  box-shadow: var(--sk-sh-md);
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.sk-card:hover { transform: translateY(-3px); box-shadow: var(--sk-sh-lg); }
+.sk-card:active { transform: translate(2px, 2px); box-shadow: var(--sk-sh-sm); }
+.sk-card:focus-visible { outline: 3px solid var(--sk-electric); outline-offset: 3px; }
+
+.sk-badge {
+  display: grid;
+  place-items: center;
+  width: 5.75rem;
+  height: 5.75rem;
+  padding: 0.65rem;
+  background: var(--sk-accent-soft);
+  border: 2px solid var(--sk-line);
+  border-radius: 20px;
+  box-shadow: var(--sk-sh-sm);
+}
+
+.sk-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.5rem;
+  background: var(--sk-cta);
+  color: var(--sk-cta-ink);
+  border: 2px solid var(--sk-line);
+  border-radius: 12px;
+  box-shadow: var(--sk-sh-sm);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.sk-card:hover .sk-cta { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgb(0 0 0 / 0.55); }
+
+/* Toggle tema (ThemeToggle). */
+button.sk-toggle {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #241f3a;
+  border-radius: 12px;
+  background: var(--sk-sunflower);
+  color: #241f3a;
+  box-shadow: var(--sk-sh-sm);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+button.sk-toggle:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgb(0 0 0 / 0.55); }
+button.sk-toggle:active { transform: translate(2px, 2px); box-shadow: none; }
+button.sk-toggle:focus-visible { outline: 3px solid var(--sk-electric); outline-offset: 3px; }
+
+/* Navbar Landing. */
+.sk-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--sk-card);
+  border-bottom: 3px solid var(--sk-line);
+  box-shadow: 0 4px 0 rgb(36 31 58 / 0.08);
+}
+html.dark .sk-nav { box-shadow: 0 4px 0 rgb(0 0 0 / 0.4); }
+.sk-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+}
+@media (min-width: 640px) { .sk-nav-inner { padding-inline: 2rem; } }
+.sk-brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--sk-text); }
+.sk-mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #241f3a;
+  border-radius: 12px;
+  background: var(--sk-sunflower);
+  box-shadow: var(--sk-sh-sm);
+  transition: transform 150ms ease;
+}
+.sk-brand:hover .sk-mark { transform: rotate(-3deg) scale(1.05); }
+.sk-brand-name {
+  display: block;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sk-brand-sub { display: block; font-size: 0.72rem; font-weight: 600; color: var(--sk-muted); white-space: nowrap; }
+@media (max-width: 639px) { .sk-brand-sub { display: none; } }
+
+/* Primitif form (Login). */
+.sk-field-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sk-text);
+}
+.sk-field-label--invalid { color: var(--sk-danger); }
+.sk-error {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 2px solid var(--sk-danger);
+  border-radius: 12px;
+  background: var(--sk-danger-soft);
+  color: var(--sk-danger);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.sk-input {
+  min-height: 3rem;
+  width: 100%;
+  border: 2px solid var(--sk-line);
+  border-radius: 12px;
+  background: var(--sk-card);
+  color: var(--sk-text);
+  box-shadow: var(--sk-sh-sm);
+  padding: 0 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.sk-input:focus-visible { outline: 3px solid var(--sk-sunflower); outline-offset: 2px; }
+.sk-input--invalid { border-color: var(--sk-danger); box-shadow: 2px 2px 0 var(--sk-danger); }
+.sk-check {
+  appearance: none;
+  height: 1.5rem;
+  width: 1.5rem;
+  flex-shrink: 0;
+  border: 2px solid var(--sk-line);
+  border-radius: 8px;
+  background: var(--sk-card);
+  box-shadow: 2px 2px 0 var(--sk-line);
+  cursor: pointer;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100%;
+}
+.sk-check:checked {
+  background-color: var(--sk-sunflower);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241f3a' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6'/%3E%3C/svg%3E");
+}
+.sk-check:focus-visible { outline: 3px solid var(--sk-electric); outline-offset: 2px; }

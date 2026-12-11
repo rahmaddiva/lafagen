@@ -3,12 +3,8 @@ import { nextTick, onMounted } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { toast, Toaster } from 'vue-sonner';
 import { ArrowLeft, LogIn, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
-import Button from '@/components/ui/button/Button.vue';
 import Spinner from '@/components/ui/spinner/Spinner.vue';
-import Input from '@/components/ui/input/Input.vue';
-import Label from '@/components/ui/label/Label.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
-import BrutShapes from '@/components/BrutShapes.vue';
 
 defineProps({ title: String });
 
@@ -22,8 +18,8 @@ const form = useForm({
     remember: false,
 });
 
-// `ref` pada komponen <Input> memberi instance komponen, bukan elemen DOM,
-// jadi .focus() atasnya tidak melakukan apa-apa — ambil lewat id.
+// `ref` pada komponen input memberi instance komponen, bukan elemen DOM, jadi
+// .focus() lewat id adalah cara yang andal.
 onMounted(() => document.getElementById('email')?.focus());
 
 function submit() {
@@ -31,7 +27,6 @@ function submit() {
         preserveScroll: true,
         // onError selalu terpanggil setiap gagal — termasuk kesalahan yang sama
         // berulang (watcher `form.errors` tidak, karena nilainya tidak berubah).
-        // Pesan tampil sebagai notifikasi, bukan teks di dalam kartu.
         onError: (errors) => {
             Object.values(errors).filter(Boolean).forEach((m) => toast.error(m));
             const pertama = ['email', 'password'].find((k) => errors[k]);
@@ -43,71 +38,65 @@ function submit() {
 </script>
 
 <template>
-    <div class="brut brut-canvas relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-        <!-- Ornamen hiasan: murni dekoratif, tidak menangkap klik. -->
-        <BrutShapes variant="login" :community="community.key" />
+    <!-- Sistem visual "sticker" bersama ada di app.css (.sticker-kit / .sk-*). -->
+    <div class="sticker-kit relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
+        <!-- Sparkle dekoratif ringan, tidak menangkap klik. -->
+        <svg class="lg-sparkle lg-sparkle-1" viewBox="0 0 24 24" fill="#FFC93C" stroke="#241F3A" stroke-width="1.2" aria-hidden="true">
+            <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
+        </svg>
+        <svg class="lg-sparkle lg-sparkle-2" viewBox="0 0 24 24" fill="#FF5A36" stroke="#241F3A" stroke-width="1.2" aria-hidden="true">
+            <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
+        </svg>
 
         <div class="relative z-10 w-full max-w-5xl">
             <div class="mb-6 flex justify-end">
-                <ThemeToggle class="brut-toggle" />
+                <ThemeToggle class="sk-toggle" />
             </div>
 
-            <!--
-              Satu elemen identitas untuk kedua lebar: header blok di ponsel,
-              panel kiri di desktop. Sengaja satu elemen — kalau dipecah menjadi
-              dua blok (satu lg:hidden, satu hidden lg:flex) hanya satu yang
-              punya <h1> terlihat, sehingga dokumen kehilangan heading utama.
-              `brut-block--{key}` mewarnai garis, bayangan, dan panel identitas
-              dengan warna komunitas (dipakai bersama kartu di Landing).
-            -->
-            <div
-                class="brut-login-card lg:grid lg:grid-cols-[1.05fr_1fr]"
-                :class="`brut-block--${community.key}`"
-            >
-                <div class="brut-aside flex flex-col gap-5 lg:justify-between lg:gap-8">
+            <!-- Satu elemen identitas untuk semua lebar: header di ponsel,
+                 panel kiri di desktop (satu <h1> terlihat). -->
+            <div class="lg-card" :class="`sk-accent--${community.key}`">
+                <div class="lg-aside flex flex-col gap-5 lg:justify-between lg:gap-8">
                     <div class="flex items-center gap-3">
-                        <img
-                            :src="community.logo"
-                            :alt="`Logo ${community.name}`"
-                            class="brut-aside-logo"
-                        >
-                        <span class="brut-aside-kicker">{{ community.short }}</span>
+                        <span class="lg-aside-logo">
+                            <img :src="community.logo" :alt="`Logo ${community.name}`" class="max-h-full max-w-full object-contain" />
+                        </span>
+                        <span class="lg-aside-kicker">{{ community.short }}</span>
                     </div>
 
                     <div>
-                        <h1 class="brut-aside-title">{{ community.title }}</h1>
-                        <p class="mt-2 text-sm font-bold">
-                            {{ community.name }} — Kabupaten Tanah Laut
-                        </p>
+                        <h1 class="lg-aside-title">{{ community.title }}</h1>
+                        <p class="mt-2 text-sm font-semibold">{{ community.name }} — Kabupaten Tanah Laut</p>
                         <p class="mt-5 hidden max-w-sm text-sm font-medium leading-relaxed lg:block">
                             Catat program kerja, unggah dokumentasi, dan pantau capaian
                             komunitas dalam satu tempat.
                         </p>
                     </div>
 
-                    <p class="brut-aside-chip hidden lg:inline-flex">
+                    <p class="lg-aside-chip hidden lg:inline-flex">
                         <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                         Data komunitas lain tidak dapat diakses
                     </p>
                 </div>
 
                 <!-- Panel form -->
-                <div class="brut-panel p-6 sm:p-8 lg:p-10">
-                    <h2 class="brut-h2">Masuk</h2>
-                    <p class="mt-2 text-sm font-medium text-muted-foreground">
+                <div class="lg-panel p-6 sm:p-8 lg:p-10">
+                    <p class="sk-kicker">Masuk</p>
+                    <h2 class="sk-h2 mt-1">Masuk ke akunmu</h2>
+                    <p class="mt-2 text-sm font-medium" style="color: var(--sk-text-2);">
                         Gunakan akun yang diberikan admin komunitas Anda.
                     </p>
 
-                    <form class="brut-form mt-7 space-y-5" @submit.prevent="submit">
+                    <form class="mt-7 space-y-5" novalidate @submit.prevent="submit">
                         <div class="space-y-2">
-                            <Label
+                            <label
                                 for="email"
-                                class="brut-field-label"
-                                :class="form.errors.email ? 'brut-field-label--invalid' : ''"
+                                class="sk-field-label"
+                                :class="form.errors.email ? 'sk-field-label--invalid' : ''"
                             >
                                 Email
-                            </Label>
-                            <Input
+                            </label>
+                            <input
                                 id="email"
                                 v-model="form.email"
                                 type="email"
@@ -115,34 +104,24 @@ function submit() {
                                 required
                                 aria-label="Email"
                                 :aria-invalid="!!form.errors.email"
-                                class="brut-input"
-                                :class="form.errors.email ? 'brut-input--invalid' : ''"
+                                class="sk-input"
+                                :class="form.errors.email ? 'sk-input--invalid' : ''"
                             />
-                            <!--
-                              Penanda galat sengaja tidak memakai border-color:
-                              properti itu terbukti tidak dapat ditimpa pada
-                              elemen input ini (bahkan oleh inline !important),
-                              sebabnya belum ditemukan. Bayangan blok, warna
-                              label, dan ikon di bawah inilah yang terlihat.
-                            -->
-                            <p
-                                v-if="form.errors.email"
-                                class="brut-field-error"
-                                role="alert"
-                            >
+                            <p v-if="form.errors.email" class="sk-error" role="alert">
                                 <TriangleAlert class="h-4 w-4 shrink-0" aria-hidden="true" />
                                 {{ form.errors.email }}
                             </p>
                         </div>
+
                         <div class="space-y-2">
-                            <Label
+                            <label
                                 for="password"
-                                class="brut-field-label"
-                                :class="form.errors.password ? 'brut-field-label--invalid' : ''"
+                                class="sk-field-label"
+                                :class="form.errors.password ? 'sk-field-label--invalid' : ''"
                             >
                                 Password
-                            </Label>
-                            <Input
+                            </label>
+                            <input
                                 id="password"
                                 v-model="form.password"
                                 type="password"
@@ -150,40 +129,28 @@ function submit() {
                                 required
                                 aria-label="Password"
                                 :aria-invalid="!!form.errors.password"
-                                class="brut-input"
-                                :class="form.errors.password ? 'brut-input--invalid' : ''"
+                                class="sk-input"
+                                :class="form.errors.password ? 'sk-input--invalid' : ''"
                             />
-                            <p
-                                v-if="form.errors.password"
-                                class="brut-field-error"
-                                role="alert"
-                            >
+                            <p v-if="form.errors.password" class="sk-error" role="alert">
                                 <TriangleAlert class="h-4 w-4 shrink-0" aria-hidden="true" />
                                 {{ form.errors.password }}
                             </p>
                         </div>
 
                         <label class="flex min-h-[44px] cursor-pointer items-center gap-3">
-                            <input
-                                v-model="form.remember"
-                                type="checkbox"
-                                class="brut-check"
-                            >
-                            <span class="text-sm font-bold">Ingat saya</span>
+                            <input v-model="form.remember" type="checkbox" class="sk-check" />
+                            <span class="text-sm font-bold" style="color: var(--sk-text);">Ingat saya</span>
                         </label>
 
-                        <Button
-                            type="submit"
-                            class="brut-submit"
-                            :disabled="form.processing"
-                        >
-                            <Spinner v-if="form.processing" data-icon="inline-start" />
-                            <LogIn v-else data-icon="inline-start" aria-hidden="true" />
+                        <button type="submit" class="sk-btn sk-btn--tomato w-full" :disabled="form.processing">
+                            <Spinner v-if="form.processing" />
+                            <LogIn v-else class="h-[18px] w-[18px]" aria-hidden="true" />
                             {{ form.processing ? 'Memproses…' : 'Masuk' }}
-                        </Button>
+                        </button>
                     </form>
 
-                    <a href="/" class="brut-back mt-5">
+                    <a href="/" class="sk-btn sk-btn--ghost mt-4 w-full">
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                         Kembali pilih komunitas
                     </a>
@@ -196,264 +163,107 @@ function submit() {
 
 <style scoped>
 /*
- * Neobrutalism, sejalan dengan Landing. Primitif bersama (.brut, .brut-canvas,
- * .brut-toggle, .brut-block--{fad,genre}) ada di resources/css/app.css; sisanya
- * lokal ke halaman ini. Warna komunitas datang dari --brut-ink /
- * --brut-block-bg yang di-set oleh kelas blok pada pembungkus kartu.
+ * Tata letak khusus Login. Token & primitif (chip, tombol, field, input,
+ * checkbox, toggle) ada di app.css (.sticker-kit / .sk-*). Aksen komunitas
+ * dari .sk-accent--{fad,genre} pada kartu.
  */
-
-/* --- Kartu ----------------------------------------------------------- */
-
-.brut-login-card {
-    border: 3px solid var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-surface);
-    box-shadow: 12px 12px 0 var(--brut-ink);
+.lg-card {
+    display: grid;
+    border: 3px solid var(--sk-line);
+    border-radius: 20px;
+    background: var(--sk-card);
+    box-shadow: var(--sk-sh-lg);
+    overflow: hidden;
 }
 
-/* --- Panel identitas ------------------------------------------------- */
+@media (min-width: 1024px) {
+    .lg-card { grid-template-columns: 1.05fr 1fr; }
+}
 
-.brut-aside {
-    background: var(--brut-block-bg);
-    color: var(--brut-on-block);
-    border-bottom: 3px solid var(--brut-ink);
+/* --- Panel identitas -------------------------------------------------- */
+
+.lg-aside {
+    background: var(--sk-accent-bg);
+    color: var(--sk-accent-ink);
+    border-bottom: 3px solid var(--sk-line);
     padding: 1.75rem;
 }
 
 @media (min-width: 1024px) {
-    .brut-aside {
+    .lg-aside {
         border-bottom: 0;
-        border-right: 3px solid var(--brut-ink);
+        border-right: 3px solid var(--sk-line);
         padding: 2.5rem;
     }
 }
 
-.brut-aside-logo {
-    height: 3rem;
-    width: 3rem;
-    border: 3px solid var(--brut-ink);
-    border-radius: 0;
-    /* Latar putih tetap: logo ber-transparan agar terbaca di teal maupun navy. */
+.lg-aside-logo {
+    display: grid;
+    place-items: center;
+    height: 3.25rem;
+    width: 3.25rem;
+    padding: 0.3rem;
+    border: 2px solid #241f3a;
+    border-radius: 12px;
     background: #ffffff;
-    object-fit: contain;
-    padding: 0.25rem;
-    box-shadow: 4px 4px 0 var(--brut-ink);
+    box-shadow: var(--sk-sh-sm);
 }
 
-.brut-aside-kicker {
+.lg-aside-kicker {
     font-size: 0.8rem;
-    font-weight: 900;
-    letter-spacing: 0.18em;
+    font-weight: 800;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
 }
 
-.brut-aside-title {
-    font-size: clamp(1.6rem, 5vw, 2.4rem);
-    font-weight: 900;
-    line-height: 1;
+.lg-aside-title {
+    font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: clamp(1.6rem, 5vw, 2.3rem);
+    font-weight: 800;
+    line-height: 1.05;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
 }
 
-.brut-aside-chip {
+.lg-aside-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     align-self: flex-start;
-    border: 2px solid var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-block-muted);
-    padding: 0.4rem 0.7rem;
+    border: 2px solid #241f3a;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.55);
+    color: #241f3a;
+    padding: 0.4rem 0.8rem;
     font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
-/* --- Panel form ------------------------------------------------------ */
+/* --- Panel form ------------------------------------------------------- */
 
-.brut-panel {
-    background: var(--brut-surface);
+.lg-panel {
+    background: var(--sk-card);
 }
 
-.brut-h2 {
-    font-size: 1.75rem;
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
+/* --- Ornamen ---------------------------------------------------------- */
+
+.lg-sparkle {
+    position: absolute;
+    width: 2rem;
+    height: 2rem;
+    opacity: 0.85;
+    animation: lg-twinkle 2.4s ease-in-out infinite;
 }
 
-.brut-field-label {
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--brut-ink);
+.lg-sparkle-1 { top: 8%; left: 7%; }
+.lg-sparkle-2 { bottom: 10%; right: 8%; width: 1.5rem; height: 1.5rem; animation-delay: 0.8s; }
+
+@keyframes lg-twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.85) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.1) rotate(18deg); }
 }
 
-/* Penanda galat yang terlihat: label + bayangan blok + ikon. Border input
-   tidak dipakai karena `border-color` tidak dapat ditimpa pada elemen ini. */
-.brut-field-label--invalid {
-    color: var(--brut-danger);
-}
-
-.brut-field-error {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    border: 2px solid var(--brut-danger);
-    border-radius: 0;
-    background: var(--brut-danger-soft);
-    color: var(--brut-danger);
-    padding: 0.4rem 0.6rem;
-    font-size: 0.78rem;
-    font-weight: 800;
-}
-
-/*
- * Kelas ini jatuh ke elemen <input> milik komponen Input (root-nya adalah
- * input itu sendiri), jadi selektor scoped-nya berlaku langsung tanpa :deep.
- * Utilitas bawaan komponen (`shadow-sm`, `rounded-md`, `border-input`) tidak
- * bertabrakan nama, sehingga tetap ikut ter-render; karena itu properti di
- * bawah perlu basis (0,2,0) dari selektor ber-atribut scope agar menang.
- */
-.brut-form .brut-input {
-    min-height: 3rem;
-    border-width: 3px;
-    border-style: solid;
-    border-color: var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-canvas);
-    color: var(--brut-ink);
-    box-shadow: 4px 4px 0 var(--brut-ink);
-    padding: 0 0.85rem;
-    font-size: 0.95rem;
-    font-weight: 700;
-}
-
-.brut-form .brut-input:focus-visible {
-    outline: 3px solid var(--brut-pop);
-    outline-offset: 2px;
-    box-shadow: 4px 4px 0 var(--brut-ink);
-}
-
-/*
- * Hanya bayangan + warna teks. `border-color` pada elemen input ini tidak dapat
- * ditimpa oleh apa pun — termasuk inline !important — dan sebabnya belum
- * ditemukan, jadi border sengaja dibiarkan dan digantikan penanda di bawah.
- */
-.brut-form .brut-input--invalid {
-    box-shadow: 4px 4px 0 var(--brut-danger);
-}
-
-/* Checkbox bawaan dipakai apa adanya (semantik & a11y gratis), hanya
-   `appearance` yang dilepas agar garis tebal dan sudut 0px berlaku. */
-.brut-form .brut-check {
-    appearance: none;
-    height: 1.5rem;
-    width: 1.5rem;
-    flex-shrink: 0;
-    border: 3px solid var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-canvas);
-    box-shadow: 3px 3px 0 var(--brut-ink);
-    cursor: pointer;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 100%;
-}
-
-.brut-form .brut-check:checked {
-    background-color: var(--brut-pop);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='square'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6'/%3E%3C/svg%3E");
-}
-
-.brut-form .brut-check:focus-visible {
-    outline: 3px solid var(--brut-pop);
-    outline-offset: 2px;
-}
-
-.brut-form .brut-submit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-height: 3rem;
-    border: 3px solid var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-ink);
-    color: var(--brut-canvas);
-    box-shadow: 5px 5px 0 var(--brut-pop);
-    font-size: 0.85rem;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    transition:
-        transform 120ms linear,
-        box-shadow 120ms linear;
-}
-
-@media (hover: hover) {
-    .brut-form .brut-submit:hover:not(:disabled) {
-        transform: translate(-2px, -2px);
-        box-shadow: 7px 7px 0 var(--brut-pop);
-    }
-}
-
-/* Tombol mekanis: turun menutup bayangannya. */
-.brut-form .brut-submit:active:not(:disabled) {
-    transform: translate(5px, 5px);
-    box-shadow: 0 0 0 var(--brut-pop);
-}
-
-.brut-form .brut-submit:focus-visible {
-    outline: 3px solid var(--brut-pop);
-    outline-offset: 3px;
-}
-
-.brut-form .brut-submit:disabled {
-    cursor: not-allowed;
-    opacity: 0.65;
-}
-
-.brut-back {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-height: 2.75rem;
-    border: 3px solid var(--brut-ink);
-    border-radius: 0;
-    background: var(--brut-surface);
-    color: var(--brut-ink);
-    box-shadow: 4px 4px 0 var(--brut-ink);
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    transition:
-        transform 120ms linear,
-        box-shadow 120ms linear,
-        background-color 120ms linear;
-}
-
-@media (hover: hover) {
-    .brut-back:hover {
-        background: var(--brut-pop);
-        color: #000000;
-    }
-}
-
-.brut-back:active {
-    transform: translate(4px, 4px);
-    box-shadow: 0 0 0 var(--brut-ink);
-}
-
-.brut-back:focus-visible {
-    outline: 3px solid var(--brut-ink);
-    outline-offset: 3px;
+@media (prefers-reduced-motion: reduce) {
+    .lg-sparkle { animation: none; }
 }
 </style>
