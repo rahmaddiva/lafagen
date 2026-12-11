@@ -25,6 +25,10 @@ Route::get('/', function () {
         'communities' => $communities,
     ]);
 })->name('landing');
+
+// Manifest Web App (dinamis per komunitas, termasuk shortcuts). Global & publik.
+Route::get('manifest.webmanifest', \App\Http\Controllers\ManifestController::class)->name('manifest');
+
 // Reset password bersifat global: tautan email memakai /reset-password/{token}
 // tanpa prefix komunitas. Komunitas tujuan login diturunkan dari akun pemilik.
 Route::get('reset-password/{token}', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'edit'])

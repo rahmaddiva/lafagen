@@ -23,6 +23,16 @@
             type="image/png"
             href="{{ in_array($ck, ['fad', 'genre'], true) ? "/images/{$ck}.png" : '/favicon.png' }}"
         >
+        {{-- PWA: manifest per komunitas (href disinkronkan di app.js saat pindah
+             komunitas lewat SPA) + ikon Apple + warna bilah status. --}}
+        <link id="manifest" rel="manifest" href="/manifest.webmanifest?community={{ in_array($ck, ['fad', 'genre'], true) ? $ck : 'public' }}">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <meta name="theme-color" content="{{ ['fad' => '#0f766e', 'genre' => '#042948'][$ck] ?? '#241f3a' }}">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        <meta name="apple-mobile-web-app-title" content="Lafagen">
+        <meta name="format-detection" content="telephone=no">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">

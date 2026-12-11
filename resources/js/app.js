@@ -27,6 +27,22 @@ function syncCommunityTheme(page) {
         const href = FAVICON[key] ?? FAVICON.public;
         if (icon.getAttribute('href') !== href) icon.setAttribute('href', href);
     }
+
+    // Manifest Web App mengikuti komunitas aktif (blade hanya menulis sekali
+    // saat initial load; navigasi Inertia berikutnya disinkronkan di sini).
+    const manifest = document.getElementById('manifest');
+    if (manifest) {
+        const href = `/manifest.webmanifest?community=${key}`;
+        if (manifest.getAttribute('href') !== href) manifest.setAttribute('href', href);
+    }
+}
+
+// Daftarkan service worker (PWA) hanya di build produksi & secure context
+// (HTTPS/localhost). Di dev, SW bisa menyajikan aset lama/HMR basi.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
 }
 
 createInertiaApp({

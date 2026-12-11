@@ -3,6 +3,11 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    # MIME type manifest Web App (beberapa Apache belum mengenalinya).
+    <IfModule mod_mime.c>
+        AddType application/manifest+json .webmanifest
+    </IfModule>
+
     RewriteEngine On
 
     # Handle Authorization Header

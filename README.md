@@ -33,6 +33,37 @@ dua tema/area terpisah, data antar komunitas terisolasi.
 - Hak akses: `anggota` mengelola laporannya sendiri; `admin` mengelola seluruh
   laporan, kategori, dan pengguna dalam komunitasnya.
 
+## Aplikasi di HP (PWA)
+
+Aplikasi dapat dipasang ke layar utama HP (**Add to Home Screen**) sebagai PWA —
+tanpa file `.apk`, tanpa Play Store. Setelah dipasang, aplikasi terbuka
+`standalone` (tanpa bilah browser). **Bukan** APK native: APK (TWA/Bubblewrap)
+menuntut domain HTTPS publik + `assetlinks.json` + Android SDK/JDK + signing —
+tidak realistis di lingkungan lokal ini.
+
+- **Manifest dinamis per komunitas** di `/manifest.webmanifest?community=fad|genre|public`
+  (`ManifestController`): `id`/`start_url`/`scope` per komunitas (mis. `/fad/dashboard`,
+  scope `/fad/`), ikon & `theme_color` sesuai komunitas, plus **`shortcuts`**
+  (Dashboard / Tambah Laporan / Daftar Laporan; landing: Masuk FAD & GENRE).
+- **Ikon** di `public/icons/` — 192 & 512 px, varian `any` (sudut membulat) dan
+  `maskable` (safe zone ~80%), ditambah `apple-touch-icon` 180 px. Sumber: logo
+  `public/images/{fad,genre}.png`; netral memakai monogram "L". Regenerate dengan
+  `php tmp-shots/gen-icons.php` (butuh ekstensi GD).
+- **Service worker** `public/sw.js` — hanya aktif di build produksi
+  (`import.meta.env.PROD`) dan secure context. Hanya meng-cache aset statis/build
+  same-origin (GET); **tidak** meng-cache HTML/respons Inertia/XHR maupun
+  non-GET, jadi tidak menyajikan halaman komunitas/terautentikasi yang salah.
+  Navigasi = network-first, fallback ke `public/offline.html`.
+- **iOS** mengabaikan ikon manifest → dipakai `<link rel="apple-touch-icon">` +
+  `apple-mobile-web-app-capable`.
+- `<head>` menambahkan `rel=manifest`, `theme-color`, meta Apple; `app.js`
+  menyinkronkan `href` manifest saat berpindah komunitas lewat SPA.
+- Apache diberi `AddType application/manifest+json .webmanifest` di
+  `public/.htaccess`.
+- **Uji nyata di HP butuh HTTPS** (mis. ngrok) atau `localhost`: membuka
+  `http://<IP-LAN>:8000` **tidak** meregistrasi service worker/install prompt
+  karena bukan secure context.
+
 ## Stack
 
 Laravel 11 · PHP ≥ 8.2 (dikembangkan di 8.3) · Inertia.js v2 · Vue 3 · Vite ·
@@ -81,7 +112,7 @@ dihapus.
 ## Test
 
 ```bash
-php artisan test          # 74 test: auth, lupa/reset password, profil, isolasi komunitas, laporan, dashboard, streak, kategori, pengguna, export
+php artisan test          # 78 test: auth, lupa/reset password, profil, manifest/PWA, isolasi komunitas, laporan, dashboard, streak, kategori, pengguna, export
 npm run build             # verifikasi build frontend
 ```
 
