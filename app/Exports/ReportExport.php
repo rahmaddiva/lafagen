@@ -4,18 +4,38 @@ namespace App\Exports;
 
 use App\Enums\Community;
 use App\Models\Report;
-use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
-class ReportExport implements FromView, WithTitle, ShouldAutoSize
+class ReportExport extends DefaultValueBinder implements FromView, ShouldAutoSize, WithCustomValueBinder, WithTitle
 {
     public function __construct(
         private Community $community,
         private array $filters = [],
     ) {}
+
+    /**
+     * Cegah formula injection pada sel teks: nilai yang diawali karakter
+     * pemicu formula (=, +, -, @) atau versi ber-spasi/whitespace di depannya
+     * dipaksa menjadi teks literal (TYPE_STRING) agar Excel/LibreOffice tidak
+     * mengeksekusinya. Nilai asli dipertahankan apa adanya.
+     */
+    public function bindValue(Cell $cell, $value)
+    {
+        if (is_string($value) && preg_match('/^\s*[=+\-@]/', $value) === 1) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
+    }
 
     public function view(): View
     {
