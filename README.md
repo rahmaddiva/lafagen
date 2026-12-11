@@ -6,19 +6,12 @@ dua tema/area terpisah, data antar komunitas terisolasi.
 
 ## Fitur
 
-- Landing pemilihan komunitas dengan statistik tiap komunitas, bergaya
-  **neobrutalist**: garis tebal, bayangan blok tanpa blur, sudut 0px, blok warna
-  pekat (FAD teal, GENRE peach/navy), tipografi tebal huruf besar. Halaman login
-  memakai gaya yang sama (panel identitas berwarna komunitas + panel form).
-  Keduanya dihias ornamen geometris pipih (bintang, plus, cincin, coretan,
-  setengah cakram, kisi titik) lewat `components/BrutShapes.vue`.
-- **Dua gaya tampilan di area aplikasi** (dashboard, laporan, kategori,
-  pengguna), dapat ditukar lewat tombol di dashboard: **Biasa** (gaya
-  shadcn-vue: sudut membulat, bayangan halus) dan **Brutal** (neobrutalist:
-  sudut 0px, garis 3px, bayangan blok). Pilihan disimpan di `localStorage`
-  (`lafagen-style`) dan dipasang pada `<html class="brutal">` sebelum render
-  pertama sehingga tidak ada kedipan. Gaya ini hanya mengubah **bentuk**;
-  warna tetap dari token komunitas dan mode gelap tetap berlaku.
+- Landing pemilihan komunitas dengan statistik tiap komunitas, memakai sistem
+  visual **sticker kit** bersama: border ink tebal 3px, bayangan blok tanpa blur,
+  sudut membulat 12–20px, chip pill, dan blok warna pekat (FAD teal, GENRE
+  peach/navy). Halaman **login** serta **lupa/reset password** memakai gaya yang
+  sama (panel identitas berwarna komunitas + panel form). Primitifnya satu sumber
+  di blok `.sticker-kit` / kelas `.sk-*` pada `resources/css/app.css`.
 - Navigasi responsif: sidebar ber-ikon di desktop, bottom bar dengan FAB tengah di
   ponsel (termasuk Kategori & Pengguna untuk admin).
 - CRUD laporan proker: judul, kategori, tanggal mulai/selesai, lokasi, deskripsi,
@@ -29,6 +22,13 @@ dua tema/area terpisah, data antar komunitas terisolasi.
 - Dashboard: sapaan, 4 kartu statistik ber-ikon + tren vs bulan lalu, grafik batang
   per bulan, donut per kategori, panel aktivitas + streak, dan 5 laporan terbaru.
 - Manajemen kategori dan pengguna (khusus admin komunitas).
+- **Pengaturan akun sendiri** (`/{komunitas}/profile`, semua peran): ubah nama &
+  email, serta ganti kata sandi sendiri dengan mengonfirmasi password saat ini.
+- **Lupa password via email**: form `/{komunitas}/forgot-password` mengirim
+  tautan reset (URL global `/reset-password/{token}`) ke email akun. Pesan
+  sukses seragam untuk email tak terdaftar (anti-enumerasi); tautan hanya dikirim
+  bila akun memang milik komunitas di URL. Output email lokal memakai
+  `MAIL_MAILER=log` (lihat `storage/logs/laravel.log`).
 - Export Excel mengikuti filter yang aktif di halaman laporan.
 - Hak akses: `anggota` mengelola laporannya sendiri; `admin` mengelola seluruh
   laporan, kategori, dan pengguna dalam komunitasnya.
@@ -81,7 +81,7 @@ dihapus.
 ## Test
 
 ```bash
-php artisan test          # 53 test: auth, isolasi komunitas, laporan, dashboard, streak, kategori, pengguna, export
+php artisan test          # 74 test: auth, lupa/reset password, profil, isolasi komunitas, laporan, dashboard, streak, kategori, pengguna, export
 npm run build             # verifikasi build frontend
 ```
 
@@ -100,54 +100,29 @@ semua dibaca dari CSS variables (`--primary`, `--chart-1..5`, `--success`,
 dst.) yang di-override per komunitas lewat atribut `data-community` pada
 `<html>`. Ganti tema cukup di `resources/css/app.css`.
 
-**Pengecualian:** halaman **Landing** dan **Login** memakai gaya neobrutalist
-permanen, bukan "Energik Sporty" — jadi bagian §7.1–7.2 spec di atas tidak lagi
-menggambarkan keduanya. Gayanya di-scope lokal (variabel `--brut-*`, kelas
-`.brut*` di `resources/js/Pages/Landing.vue` dan `Auth/Login.vue`, sedangkan
-primitif bersama `.brut`, `.brut-canvas`, `.brut-toggle`, dan `.brut-block--*`
-ada di `resources/css/app.css`). Warna kartu komunitas memakai teal FAD dan
-peach/navy GENRE dari logo, dengan varian untuk mode gelap. Keduanya sengaja
-tidak memakai token tema `public` karena tujuannya justru memamerkan kedua
-warna komunitas.
+**Pengecualian:** halaman **Landing**, **Login**, serta **Lupa/Reset password**
+memakai sistem visual **sticker kit** bersama, bukan "Energik Sporty" — jadi
+bagian §7.1–7.2 spec di atas tidak lagi menggambarkan keduanya. Satu sumber
+kebenaran ada di blok `.sticker-kit` (token `--sk-*`) serta kelas `.sk-*` /
+`.lg-*` di `resources/css/app.css`; token itu dibuka di root `.sticker-kit` dan
+mode gelap mengikuti kelas `dark` pada `<html>`. Warna panel komunitas memakai
+teal FAD dan peach/navy GENRE dari logo, dengan varian untuk mode gelap —
+sengaja tidak memakai token tema `public` karena tujuannya justru memamerkan
+kedua warna komunitas. Ornamen ringan (sparkle SVG) di Landing/Login bersifat
+dekoratif, `aria-hidden`, dan `pointer-events: none`.
 
-**Ornamen hiasan.** `components/BrutShapes.vue` menggambar bentuk geometris
-pipih ala shapes.gallery (bintang, plus, cincin, coretan, setengah cakram, kisi
-titik) sebagai SVG inline — tanpa pustaka, tanpa berkas aset, tanpa gradasi.
-Prop `variant` memilih kerapatan (`landing` lebih ramai, `login` lebih tenang)
-dan `community` memilih aksen warna lewat `--brut-garnish-accent` yang
-didefinisikan bersama `.brut-block--*` di `app.css` (teal untuk FAD; navy di
-mode terang dan peach di mode gelap untuk GENRE, supaya tetap terbaca di atas
-kanvas masing-masing).
-
-Ornamen dikurung dalam wadah `overflow-hidden` dan `aria-hidden` dengan
-`pointer-events: none`. Bentuk yang duduk di sisi kiri/kanan memakai kelas
-**literal** `hidden xl:block` — bukan kelas yang dirangkai dari variabel, karena
-pemindai Tailwind hanya melihat string utuh dan aturan hasil rangkaian akan
-dibuang tanpa error apa pun (kesalahan yang sama dengan `brut-block--*` di
-bawah).
-
-**Dua gaya area aplikasi.** Halaman di dalam `CommunityLayout` (dashboard,
-laporan, kategori, pengguna) punya dua gaya yang dapat ditukar: `classic`
-(bawaan) dan `brutal`. Sakelarnya `resources/js/composables/useStyle.js`
-(disimpan di `localStorage` sebagai `lafagen-style`, dipasang sebagai kelas
-`brutal` pada `<html>`), tombolnya `components/StyleToggle.vue` di hero
-dashboard, dan aturannya blok `html.brutal .app-shell …` di akhir
-`resources/css/app.css`.
-
-Blok itu ditulis **di luar `@layer`** dengan selektor `html.brutal .app-shell …`:
-CSS tak berlapis selalu menang atas CSS berlapis, jadi tidak perlu `!important`
-meski utilitas Tailwind ada di layer `utilities`, dan selektornya yang lebih
-spesifik (0,3,0) mengalahkan utility (0,1,0) tanpa bergantung urutan berkas.
-Semua aturan di-scope ke `.app-shell` (akar `CommunityLayout`) sehingga Landing
-dan Login — yang bergaya brutal permanen lewat kelas `.brut` sendiri — tidak
-ikut terpengaruh. Yang diubah hanya bentuk (radius, lebar garis, bayangan);
-warna tetap dari token komunitas dan mode gelap tetap bekerja.
+**Satu gaya area aplikasi.** Halaman di dalam `CommunityLayout` (dashboard,
+laporan, kategori, pengguna, pengaturan) memakai gaya shadcn-vue bawaan (sudut
+membulat, bayangan halus) dengan warna dari token komunitas. Tidak ada lagi
+sakelar gaya classic/brutal.
 
 ## Catatan operasional
 
 - Foto laporan tersimpan di `storage/app/public/reports/{komunitas}/{id}/`.
   **Backup folder `storage/app/`** bersama database; `public/storage` hanya symlink.
-- Password user hanya bisa dibuat/di-reset oleh admin komunitas (tidak ada
-  registrasi publik maupun reset via email).
+- Password user dibuat/di-reset oleh admin komunitas. Pengguna juga dapat
+  mengganti kata sandinya sendiri lewat **Pengaturan** (dengan konfirmasi password
+  saat ini) dan memakai **Lupa password** di halaman login untuk meminta tautan
+  reset via email. Tidak ada registrasi publik.
 - Isolasi komunitas dijaga dua lapis: prefix URL `/fad` & `/genre` (middleware
   `EnsureCommunity`) dan kolom `community` pada setiap query data bisnis.
