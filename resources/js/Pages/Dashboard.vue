@@ -18,7 +18,6 @@ import CardDescription from '@/components/ui/card/CardDescription.vue';
 import CardContent from '@/components/ui/card/CardContent.vue';
 import CommunityLayout from '@/Layouts/CommunityLayout.vue';
 import StatCard from '@/components/StatCard.vue';
-import StyleToggle from '@/components/StyleToggle.vue';
 import ActivityPanel from '@/components/ActivityPanel.vue';
 import MonthlyBar from '@/components/charts/MonthlyBar.vue';
 import CategoryDonut from '@/components/charts/CategoryDonut.vue';
@@ -100,7 +99,6 @@ function formatTanggal(value) {
                 </div>
 
                 <div class="flex shrink-0 flex-wrap items-center gap-2">
-                    <StyleToggle />
                     <span
                         class="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary-strong"
                     >
