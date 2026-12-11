@@ -6,9 +6,11 @@ use App\Enums\Community;
 use App\Enums\UserRole;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\ReportPhoto;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -114,6 +116,16 @@ class UserController extends Controller
                 return redirect('/'.$community->value.'/users')
                     ->with('error', 'Admin terakhir komunitas tidak bisa dihapus.');
             }
+        }
+
+        // Laporan + foto ikut terhapus cascade di DB, tapi file fisik tidak —
+        // hapus dulu (sama seperti ReportController::destroy).
+        $photoPaths = ReportPhoto::query()
+            ->whereHas('report', fn ($q) => $q->where('user_id', $target->id))
+            ->pluck('path')
+            ->all();
+        if ($photoPaths !== []) {
+            Storage::disk('public')->delete($photoPaths);
         }
 
         $target->delete();

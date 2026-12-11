@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class UserManagementTest extends TestCase
@@ -105,6 +106,28 @@ class UserManagementTest extends TestCase
         $fresh = $target->fresh();
         $this->assertSame('Nama Baru', $fresh->name);
         $this->assertSame($oldHash, $fresh->password);
+    }
+
+    public function test_delete_user_removes_their_report_photo_files(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+        $target = User::factory()->create(['community' => Community::FAD, 'role' => 'anggota']);
+        $cat = Category::factory()->create(['community' => Community::FAD]);
+        $report = Report::factory()->for($target)->create([
+            'community' => Community::FAD,
+            'category_id' => $cat->id,
+        ]);
+        $path = 'reports/fad/'.$report->id.'/x.jpg';
+        Storage::disk('public')->put($path, 'dummy');
+        $report->photos()->create(['path' => $path, 'original_name' => 'x.jpg']);
+
+        $this->actingAs($admin)->delete("/fad/users/{$target->id}")
+            ->assertRedirect('/fad/users');
+
+        $this->assertNull($target->fresh());
+        $this->assertSame(0, Report::count());
+        Storage::disk('public')->assertMissing($path);
     }
 
     public function test_email_unique_global(): void
