@@ -25,6 +25,13 @@ Route::get('/', function () {
         'communities' => $communities,
     ]);
 })->name('landing');
+// Reset password bersifat global: tautan email memakai /reset-password/{token}
+// tanpa prefix komunitas. Komunitas tujuan login diturunkan dari akun pemilik.
+Route::get('reset-password/{token}', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'edit'])
+    ->middleware('guest')->name('password.reset');
+Route::post('reset-password', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'store'])
+    ->middleware('guest')->name('password.store');
+
 Route::prefix('{community}')
     ->where(['community' => 'fad|genre'])
     ->middleware('community')
@@ -34,6 +41,13 @@ Route::prefix('{community}')
         Route::post('login', [LoginController::class, 'store'])
             ->middleware('throttle:10,1')->name('login.store');
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+        // Lupa password: form per komunitas; tautan reset di email menuju route
+        // global `password.reset` (di bawah) karena email unik lintas komunitas.
+        Route::get('forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'create'])
+            ->name('password.request');
+        Route::post('forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])
+            ->middleware('throttle:6,1')->name('password.email');
 
         Route::middleware('auth')->group(function () {
             Route::get('/', fn (\Illuminate\Http\Request $r) => redirect('/'.$r->route('community').'/dashboard'));

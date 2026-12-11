@@ -114,13 +114,22 @@ function submit() {
                         </div>
 
                         <div class="space-y-2">
-                            <label
-                                for="password"
-                                class="sk-field-label"
-                                :class="form.errors.password ? 'sk-field-label--invalid' : ''"
-                            >
-                                Password
-                            </label>
+                            <div class="flex items-center justify-between gap-3">
+                                <label
+                                    for="password"
+                                    class="sk-field-label"
+                                    :class="form.errors.password ? 'sk-field-label--invalid' : ''"
+                                >
+                                    Password
+                                </label>
+                                <a
+                                    :href="`/${community.key}/forgot-password`"
+                                    class="inline-flex min-h-[44px] items-center rounded text-xs font-bold underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                    style="color: var(--sk-electric);"
+                                >
+                                    Lupa password?
+                                </a>
+                            </div>
                             <input
                                 id="password"
                                 v-model="form.password"
