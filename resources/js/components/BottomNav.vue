@@ -25,10 +25,10 @@ const role = computed(() => page.props.auth?.user?.role);
  * - admin:   Dashboard | Laporan | Tambah | Kategori | Pengguna  (5 item)
  * Item admin disembunyikan untuk anggota — grid menyesuaikan, bukan sel kosong.
  *
- * Catatan: tidak ada halaman "Profil" di aplikasi ini (tidak ada route maupun
- * komponennya). Item keempat untuk anggota sempat ada tetapi menunjuk ke
- * dashboard — duplikat yang tidak pernah aktif — sehingga dihapus. Tambahkan
- * kembali hanya setelah halaman profilnya benar-benar ada.
+ * Catatan: halaman "Pengaturan" (profil & password) kini ada di /{community}/profile
+ * untuk semua peran, tetapi sengaja TIDAK dijadikan item BottomNav demi
+ * menjaga FAB tetap di tengah dengan 3 item untuk anggota. Aksesnya lewat
+ * ikon gear di header (mobile) dan item sidebar (desktop).
  */
 const items = computed(() => {
     const left = [

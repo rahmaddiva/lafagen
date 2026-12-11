@@ -52,6 +52,11 @@ Route::prefix('{community}')
         Route::middleware('auth')->group(function () {
             Route::get('/', fn (\Illuminate\Http\Request $r) => redirect('/'.$r->route('community').'/dashboard'));
             Route::get('dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
+
+            // Pengaturan akun sendiri (semua pengguna: admin & anggota).
+            Route::get('profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+            Route::patch('profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+            Route::patch('profile/password', [\App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password');
             Route::get('reports/export', [\App\Http\Controllers\ReportController::class, 'export'])
                 ->name('reports.export');
             Route::resource('reports', \App\Http\Controllers\ReportController::class);

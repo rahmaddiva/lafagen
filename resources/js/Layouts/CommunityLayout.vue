@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { toast, Toaster } from 'vue-sonner';
 import { watch } from 'vue';
-import { LayoutDashboard, FileText, Tags, Users, LogOut } from 'lucide-vue-next';
+import { LayoutDashboard, FileText, Tags, Users, Settings, LogOut } from 'lucide-vue-next';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import Button from '@/components/ui/button/Button.vue';
 import Spinner from '@/components/ui/spinner/Spinner.vue';
@@ -40,6 +40,9 @@ const navItems = computed(() => {
             { key: 'users', label: 'Pengguna', icon: Users, href: url('users') },
         );
     }
+
+    // Pengaturan akun sendiri tersedia untuk semua peran (admin & anggota).
+    items.push({ key: 'profile', label: 'Pengaturan', icon: Settings, href: url('profile') });
 
     return items;
 });
@@ -115,7 +118,11 @@ watch(
 
             <div class="mt-auto">
                 <Separator class="mb-3" />
-                <div class="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2">
+                <Link
+                    :href="url('profile')"
+                    :aria-current="current('profile') ? 'page' : undefined"
+                    class="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
                     <span
                         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
                         aria-hidden="true"
@@ -126,7 +133,8 @@ watch(
                         <span class="block truncate text-sm font-semibold">{{ authUser.name }}</span>
                         <span class="block text-xs text-muted-foreground">{{ roleLabel }}</span>
                     </span>
-                </div>
+                    <Settings class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
                 <form class="mt-2" @submit.prevent="logout">
                     <Button
                         type="submit"
@@ -161,6 +169,14 @@ watch(
 
                 <span class="hidden md:inline-flex"><ThemeToggle /></span>
                 <div class="flex shrink-0 items-center gap-2 md:hidden">
+                    <Link
+                        :href="url('profile')"
+                        aria-label="Pengaturan"
+                        :aria-current="current('profile') ? 'page' : undefined"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                        <Settings class="h-5 w-5" aria-hidden="true" />
+                    </Link>
                     <ThemeToggle />
                     <Button
                         variant="ghost"
