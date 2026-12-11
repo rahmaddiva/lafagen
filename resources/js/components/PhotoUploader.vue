@@ -1,6 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { ImagePlus, Loader2, Trash2, UploadCloud, X } from 'lucide-vue-next';
+import {
+    AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+    AlertDialogOverlay, AlertDialogPortal, AlertDialogRoot, AlertDialogTitle,
+} from 'radix-vue';
+import Button from '@/components/ui/button/Button.vue';
 import { cn } from '@/lib/utils';
 
 const props = defineProps({
@@ -96,6 +101,28 @@ function removeNew(index) {
 function removeExisting(photo) {
     removed.value.push(photo.id);
     existing.value = existing.value.filter((p) => p.id !== photo.id);
+}
+
+// Konfirmasi sebelum menghapus foto — konsisten dengan tombol hapus lain
+// (kategori, pengguna, laporan). Foto tersimpan baru benar-benar terhapus saat
+// form disimpan (lewat remove_photo_ids); foto baru cukup dibuang dari daftar.
+const confirmTarget = ref(null); // { kind: 'existing'|'new', photo?, index?, name }
+
+function requestRemoveExisting(photo) {
+    confirmTarget.value = { kind: 'existing', photo, name: photo.original_name };
+}
+
+function requestRemoveNew(index) {
+    const item = previews.value[index];
+    confirmTarget.value = { kind: 'new', index, name: item?.file?.name ?? 'foto' };
+}
+
+function confirmRemove() {
+    const t = confirmTarget.value;
+    if (!t) return;
+    if (t.kind === 'existing') removeExisting(t.photo);
+    else removeNew(t.index);
+    confirmTarget.value = null;
 }
 
 function dismissRejected() {
@@ -214,7 +241,7 @@ onBeforeUnmount(() => {
                     type="button"
                     class="absolute right-1.5 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-destructive shadow-card backdrop-blur transition-colors hover:bg-destructive hover:text-destructive-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     :aria-label="`Hapus foto tersimpan ${photo.original_name}`"
-                    @click="removeExisting(photo)"
+                    @click="requestRemoveExisting(photo)"
                 >
                     <Trash2 class="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -237,11 +264,43 @@ onBeforeUnmount(() => {
                     type="button"
                     class="absolute right-1.5 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-destructive shadow-card backdrop-blur transition-colors hover:bg-destructive hover:text-destructive-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     :aria-label="`Buang ${item.file.name}`"
-                    @click="removeNew(index)"
+                    @click="requestRemoveNew(index)"
                 >
                     <Trash2 class="h-4 w-4" aria-hidden="true" />
                 </button>
             </figure>
         </div>
+
+        <!-- Konfirmasi hapus/buang foto (dipakai foto tersimpan & foto baru). -->
+        <AlertDialogRoot :open="confirmTarget !== null" @update:open="(v) => !v && (confirmTarget = null)">
+            <AlertDialogPortal>
+                <AlertDialogOverlay class="fixed inset-0 z-50 bg-black/50" />
+                <AlertDialogContent
+                    class="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-6 shadow-lg"
+                >
+                    <AlertDialogTitle class="text-lg font-bold">
+                        {{ confirmTarget?.kind === 'existing' ? 'Hapus foto ini?' : 'Buang foto ini?' }}
+                    </AlertDialogTitle>
+                    <AlertDialogDescription class="mt-1 text-sm text-muted-foreground">
+                        <template v-if="confirmTarget?.kind === 'existing'">
+                            Foto “{{ confirmTarget?.name }}” akan dihapus dari laporan saat kamu menekan Simpan.
+                        </template>
+                        <template v-else>
+                            Foto “{{ confirmTarget?.name }}” akan dibuang dari daftar unggahan.
+                        </template>
+                    </AlertDialogDescription>
+                    <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <AlertDialogCancel as-child>
+                            <Button type="button" variant="outline" class="min-h-[44px]">Batal</Button>
+                        </AlertDialogCancel>
+                        <AlertDialogAction as-child>
+                            <Button type="button" variant="destructive" class="min-h-[44px]" @click="confirmRemove">
+                                {{ confirmTarget?.kind === 'existing' ? 'Hapus' : 'Buang' }}
+                            </Button>
+                        </AlertDialogAction>
+                    </div>
+                </AlertDialogContent>
+            </AlertDialogPortal>
+        </AlertDialogRoot>
     </div>
 </template>
