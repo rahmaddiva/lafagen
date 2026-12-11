@@ -39,7 +39,7 @@ const year = new Date().getFullYear();
 
                 <div class="relative grid items-center gap-10 lg:grid-cols-12">
                     <div class="lg:col-span-7">
-                        <span class="sk-chip sk-chip--sun sk-kicker-chip">Sistem pelaporan program kerja</span>
+                        <span class="sk-chip sk-chip--sun sk-kicker-chip">Laporan FAD &amp; GENRE</span>
 
                         <h1 class="lp-title sk-title mt-5">Lafagen<span class="lp-dot">.</span></h1>
 
