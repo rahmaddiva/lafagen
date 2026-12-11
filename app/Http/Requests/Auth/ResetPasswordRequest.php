@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class ResetPasswordRequest extends FormRequest
 {
@@ -16,8 +17,9 @@ class ResetPasswordRequest extends FormRequest
         return [
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],
-            // Minimal 8 karakter + wajib dikonfirmasi (field *_confirmation).
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            // Password baru mengikuti kebijakan kombinasi (Password::defaults):
+            // min 8 + huruf besar-kecil + angka; wajib dikonfirmasi.
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ];
     }
 
@@ -25,6 +27,9 @@ class ResetPasswordRequest extends FormRequest
     {
         return [
             'password.min' => 'Password baru minimal 8 karakter.',
+            'password.letters' => 'Password baru harus memuat huruf.',
+            'password.mixed' => 'Password baru harus memuat huruf besar dan huruf kecil.',
+            'password.numbers' => 'Password baru harus memuat angka.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ];
     }

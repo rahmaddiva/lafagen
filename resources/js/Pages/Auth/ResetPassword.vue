@@ -59,7 +59,7 @@ function submit() {
                 <p class="sk-kicker">Atur ulang kata sandi</p>
                 <h1 class="sk-h2 mt-1">Buat kata sandi baru</h1>
                 <p class="mt-2 text-sm font-medium" style="color: var(--sk-text-2);">
-                    Pilih kata sandi baru untuk akunmu. Minimal 8 karakter.
+                    Pilih kata sandi baru untuk akunmu. Minimal 8 karakter, kombinasi huruf besar & kecil serta angka.
                 </p>
 
                 <form class="mt-7 space-y-5" novalidate @submit.prevent="submit">

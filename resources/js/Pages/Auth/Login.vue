@@ -1,8 +1,8 @@
 <script setup>
-import { nextTick, onMounted } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { toast, Toaster } from 'vue-sonner';
-import { ArrowLeft, LogIn, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import { ArrowLeft, Eye, EyeOff, LogIn, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import Spinner from '@/components/ui/spinner/Spinner.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 
@@ -11,6 +11,8 @@ defineProps({ title: String });
 const page = usePage();
 const community = page.props.community;
 const action = `/${community.key}/login`;
+
+const showPassword = ref(false);
 
 const form = useForm({
     email: '',
@@ -130,17 +132,30 @@ function submit() {
                                     Lupa password?
                                 </a>
                             </div>
-                            <input
-                                id="password"
-                                v-model="form.password"
-                                type="password"
-                                autocomplete="current-password"
-                                required
-                                aria-label="Password"
-                                :aria-invalid="!!form.errors.password"
-                                class="sk-input"
-                                :class="form.errors.password ? 'sk-input--invalid' : ''"
-                            />
+                            <div class="relative">
+                                <input
+                                    id="password"
+                                    v-model="form.password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    autocomplete="current-password"
+                                    required
+                                    aria-label="Password"
+                                    :aria-invalid="!!form.errors.password"
+                                    class="sk-input"
+                                    style="padding-right: 3rem;"
+                                    :class="form.errors.password ? 'sk-input--invalid' : ''"
+                                />
+                                <button
+                                    type="button"
+                                    class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[color:var(--sk-muted)] hover:text-[color:var(--sk-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--sk-electric)]"
+                                    :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                                    :aria-pressed="showPassword"
+                                    @click="showPassword = !showPassword"
+                                >
+                                    <EyeOff v-if="showPassword" class="h-5 w-5" aria-hidden="true" />
+                                    <Eye v-else class="h-5 w-5" aria-hidden="true" />
+                                </button>
+                            </div>
                             <p v-if="form.errors.password" class="sk-error" role="alert">
                                 <TriangleAlert class="h-4 w-4 shrink-0" aria-hidden="true" />
                                 {{ form.errors.password }}

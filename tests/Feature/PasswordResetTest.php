@@ -103,4 +103,20 @@ class PasswordResetTest extends TestCase
     {
         $this->get('/tidak-ada/forgot-password')->assertNotFound();
     }
+
+    public function test_reset_password_requires_combination(): void
+    {
+        $u = User::factory()->create(['community' => Community::FAD]);
+        $token = Password::broker()->createToken($u);
+
+        // Tanpa huruf besar → ditolak kebijakan kombinasi.
+        $this->post('/reset-password', [
+            'token' => $token,
+            'email' => $u->email,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('password', $u->fresh()->password));
+    }
 }

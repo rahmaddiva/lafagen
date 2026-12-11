@@ -160,7 +160,7 @@ function savePassword() {
                             <p v-if="passwordForm.errors.password" class="text-sm text-destructive" role="alert">
                                 {{ passwordForm.errors.password }}
                             </p>
-                            <p class="text-xs text-muted-foreground">Minimal 8 karakter, berbeda dari password lama.</p>
+                            <p class="text-xs text-muted-foreground">Minimal 8 karakter, kombinasi huruf besar &amp; kecil serta angka, dan berbeda dari password lama.</p>
                         </div>
 
                         <div class="space-y-1.5">

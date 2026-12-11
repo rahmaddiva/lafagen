@@ -112,7 +112,7 @@ dihapus.
 ## Test
 
 ```bash
-php artisan test          # 78 test: auth, lupa/reset password, profil, manifest/PWA, isolasi komunitas, laporan, dashboard, streak, kategori, pengguna, export
+php artisan test          # 80 test: auth, lupa/reset password, profil, manifest/PWA, isolasi komunitas, laporan, dashboard, streak, kategori, pengguna, export
 npm run build             # verifikasi build frontend
 ```
 
@@ -155,5 +155,10 @@ sakelar gaya classic/brutal.
   mengganti kata sandinya sendiri lewat **Pengaturan** (dengan konfirmasi password
   saat ini) dan memakai **Lupa password** di halaman login untuk meminta tautan
   reset via email. Tidak ada registrasi publik.
+- **Kebijakan password** (ganti password sendiri & reset via email): minimal 8
+  karakter dengan **kombinasi huruf besar & kecil serta angka** (Laravel
+  `Password::defaults()` di `AppServiceProvider`). Field password di halaman login
+  punya tombol mata untuk menampilkan/menyembunyikan. Logout meminta **konfirmasi
+  dialog** (desktop & mobile).
 - Isolasi komunitas dijaga dua lapis: prefix URL `/fad` & `/genre` (middleware
   `EnsureCommunity`) dan kolom `community` pada setiap query data bisnis.

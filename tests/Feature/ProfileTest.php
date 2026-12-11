@@ -130,4 +130,18 @@ class ProfileTest extends TestCase
         // User genre membuka /fad/profile → diarahkan ke dashboard komunitasnya.
         $this->actingAs($genre)->get('/fad/profile')->assertRedirect('/genre/dashboard');
     }
+
+    public function test_weak_password_without_combination_is_rejected(): void
+    {
+        $u = $this->member(); // password saat ini: "password"
+
+        // Huruf kecil + angka, tanpa huruf besar → ditolak kebijakan kombinasi.
+        $this->actingAs($u)->patch('/fad/profile/password', [
+            'current_password' => 'password',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('password', $u->fresh()->password));
+    }
 }

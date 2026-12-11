@@ -1,9 +1,13 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { toast, Toaster } from 'vue-sonner';
 import { watch } from 'vue';
 import { LayoutDashboard, FileText, Tags, Users, Settings, LogOut } from 'lucide-vue-next';
+import {
+    AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+    AlertDialogOverlay, AlertDialogPortal, AlertDialogRoot, AlertDialogTitle,
+} from 'radix-vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import Button from '@/components/ui/button/Button.vue';
 import Spinner from '@/components/ui/spinner/Spinner.vue';
@@ -19,8 +23,11 @@ const { community, url } = useCommunity();
 const authUser = computed(() => page.props.auth.user);
 
 const logoutForm = useForm({});
+const logoutOpen = ref(false);
 
+// Dikonfirmasi lewat dialog dulu; baru benar-benar logout di sini.
 function logout() {
+    logoutOpen.value = false;
     logoutForm.post(url('logout'), { preserveScroll: true });
 }
 
@@ -135,18 +142,16 @@ watch(
                     </span>
                     <Settings class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
-                <form class="mt-2" @submit.prevent="logout">
-                    <Button
-                        type="submit"
-                        variant="outline"
-                        class="w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        :disabled="logoutForm.processing"
-                    >
-                        <Spinner v-if="logoutForm.processing" data-icon="inline-start" />
-                        <LogOut v-else data-icon="inline-start" aria-hidden="true" />
-                        Keluar
-                    </Button>
-                </form>
+                <Button
+                    variant="outline"
+                    class="mt-2 w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    :disabled="logoutForm.processing"
+                    @click="logoutOpen = true"
+                >
+                    <Spinner v-if="logoutForm.processing" data-icon="inline-start" />
+                    <LogOut v-else data-icon="inline-start" aria-hidden="true" />
+                    Keluar
+                </Button>
             </div>
         </aside>
 
@@ -184,6 +189,7 @@ watch(
                         :disabled="logoutForm.processing"
                         aria-label="Keluar"
                         class="h-11 w-11 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        @click="logoutOpen = true"
                     >
                         <Spinner v-if="logoutForm.processing" />
                         <LogOut v-else class="h-5 w-5" aria-hidden="true" />
@@ -198,5 +204,37 @@ watch(
 
         <BottomNav :active="activeSection" />
         <Toaster rich-colors position="top-center" />
+
+        <!-- Konfirmasi logout (dipakai tombol desktop & mobile). -->
+        <AlertDialogRoot :open="logoutOpen" @update:open="(v) => (logoutOpen = v)">
+            <AlertDialogPortal>
+                <AlertDialogOverlay class="fixed inset-0 z-50 bg-black/50" />
+                <AlertDialogContent
+                    class="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-6 shadow-lg"
+                >
+                    <AlertDialogTitle class="text-lg font-bold">Keluar dari akun?</AlertDialogTitle>
+                    <AlertDialogDescription class="mt-1 text-sm text-muted-foreground">
+                        Anda akan keluar dari akun {{ authUser.name }}. Perlu masuk kembali untuk
+                        melanjutkan.
+                    </AlertDialogDescription>
+                    <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <AlertDialogCancel as-child>
+                            <Button variant="outline" class="min-h-[44px]">Batal</Button>
+                        </AlertDialogCancel>
+                        <AlertDialogAction as-child>
+                            <Button
+                                variant="destructive"
+                                class="min-h-[44px]"
+                                :disabled="logoutForm.processing"
+                                @click="logout"
+                            >
+                                <Spinner v-if="logoutForm.processing" />
+                                Keluar
+                            </Button>
+                        </AlertDialogAction>
+                    </div>
+                </AlertDialogContent>
+            </AlertDialogPortal>
+        </AlertDialogRoot>
     </div>
 </template>
